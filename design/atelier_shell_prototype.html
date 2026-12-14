@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FileBrowser — Atelier Pro Shell (Grounded Eagle Layout + Pro Pill Styling)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Atelier Pro Visual Language inside a Grounded 3-Pane Desktop Shell */
+    #app[data-theme="light"] {
+      --bg-sidebar: #fbfaf7;
+      --bg-toolbar: #fbfaf7;
+      --bg-canvas: #f2f1ec;
+      --bg-inspector: #fbfaf7;
+      --bg-statusbar: #f7f6f2;
+      --bg-card: #ffffff;
+      --bg-card-hover: #ffffff;
+      --bg-subtle: #ebe9e2;
+      --bg-subtle-hover: #e1ded5;
+      --bg-input: #ffffff;
+      --bg-popover: #ffffff;
+      --border: #e5e2d9;
+      --border-subtle: #ece9e1;
+      --border-strong: #d4d0c5;
+      --text-primary: #1a1917;
+      --text-secondary: #5c5952;
+      --text-muted: #8b867c;
+      --accent: #18181b;
+      --accent-hover: #2f2f35;
+      --accent-fg: #ffffff;
+      --accent-soft: rgba(24, 24, 27, 0.08);
+      --nav-active: #eceae2;
+      --shadow-card: 0 2px 8px rgba(24, 22, 18, 0.05), 0 1px 2px rgba(24, 22, 18, 0.03);
+      --shadow-card-hover: 0 12px 28px rgba(24, 22, 18, 0.11), 0 2px 6px rgba(24, 22, 18, 0.05);
+      --shadow-popover: 0 18px 42px rgba(24, 22, 18, 0.14), 0 2px 8px rgba(24, 22, 18, 0.06);
+      --shadow-pill: 0 1px 4px rgba(24, 22, 18, 0.07);
+      --live-bg: #e6f6ec;
+      --live-text: #166534;
+      --warn-bg: #fef3e2;
+      --warn-text: #b45309;
+      --warn-border: #f6d59e;
+      --drop-bg: rgba(16, 185, 129, 0.16);
+      --drop-border: #10b981;
+      --drop-text: #065f46;
+      --scroll-thumb: #d5d1c6;
+    }
+
+    #app[data-theme="dark"] {
+      --bg-sidebar: #171715;
+      --bg-toolbar: #171715;
+      --bg-canvas: #111110;
+      --bg-inspector: #171715;
+      --bg-statusbar: #151513;
+      --bg-card: #1d1d1b;
+      --bg-card-hover: #222220;
+      --bg-subtle: #262623;
+      --bg-subtle-hover: #32322d;
+      --bg-input: #141412;
+      --bg-popover: #1e1e1b;
+      --border: #2a2a26;
+      --border-subtle: #22221f;
+      --border-strong: #3b3b35;
+      --text-primary: #f2f1ed;
+      --text-secondary: #a8a69e;
+      --text-muted: #737169;
+      --accent: #f2f1ed;
+      --accent-hover: #ffffff;
+      --accent-fg: #141413;
+      --accent-soft: rgba(242, 241, 237, 0.10);
+      --nav-active: #272723;
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-card-hover: 0 14px 30px rgba(0, 0, 0, 0.48);
+      --shadow-popover: 0 20px 48px rgba(0, 0, 0, 0.62);
+      --shadow-pill: 0 1px 4px rgba(0, 0, 0, 0.32);
+      --live-bg: rgba(16, 185, 129, 0.16);
+      --live-text: #6ee7b7;
+      --warn-bg: rgba(245, 158, 11, 0.15);
+      --warn-text: #fcd34d;
+      --warn-border: rgba(245, 158, 11, 0.35);
+      --drop-bg: rgba(16, 185, 129, 0.22);
+      --drop-border: #34d399;
+      --drop-text: #d1fae5;
+      --scroll-thumb: #34342f;
+    }
+
+    #app {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .ap-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-card);
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+    .ap-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-2px);
+    }
+    .ap-card-selected {
+      border: 2px solid var(--accent) !important;
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-card-hover) !important;
+    }
+    .ap-card-drop {
+      border: 2px dashed var(--drop-border) !important;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15) !important;
+      transform: scale(1.01) !important;
+    }
+
+    .ap-popover {
+      background: var(--bg-popover);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-popover);
+    }
+
+    .ap-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+    .ap-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .ap-input::placeholder { color: var(--text-muted); }
+
+    .ap-btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+    .ap-btn-primary:hover { background: var(--accent-hover); }
+
+    .ap-btn-subtle {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+    .ap-btn-subtle:hover { background: var(--bg-subtle-hover); }
+
+    .ap-capsule {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-pill);
+    }
+
+    #app ::-webkit-scrollbar { width: 7px; height: 7px; }
+    #app ::-webkit-scrollbar-track { background: transparent; }
+    #app ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 9999px; }
+
+    .masonry-grid { column-gap: 16px; }
+    .masonry-item { break-inside: avoid; margin-bottom: 16px; }
+  </style>
+</head>
+<body class="m-0 p-0 overflow-hidden bg-[var(--background)]">
+  <!-- GROUNDED 3-PANE DESKTOP SHELL + 100% ATELIER PRO PILL & ROUNDED DESIGN LANGUAGE -->
+  <div id="app" data-theme="light" class="h-screen w-screen flex overflow-hidden select-none">
+
+    <!-- 1. DOCKED LEFT SIDEBAR (Clean crisp Atelier surface, lush rounded-full pills & tags) -->
+    <aside id="leftSidebar" class="w-60 shrink-0 flex flex-col overflow-hidden"
+      style="background:var(--bg-sidebar); border-right:1px solid var(--border);">
+    </aside>
+
+    <!-- 2. CENTER WORKSPACE (Docked Top Bar + Gallery + Docked Bottom Status Bar) -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+      <!-- DOCKED TOP TOOLBAR (with Atelier Pro Pill Segmented Filter & Rounded Controls) -->
+      <header class="h-14 shrink-0 px-4 flex items-center justify-between gap-3 z-30"
+        style="background:var(--bg-toolbar); border-bottom:1px solid var(--border);">
+
+        <!-- Left: Segmented Type Pill Capsule (Exact Pro Style!) -->
+        <div id="topTypeCapsule" class="ap-capsule flex items-center p-1 rounded-full shrink-0"></div>
+
+        <!-- Center: Rounded Pill Search + Ctrl+K -->
+        <div class="flex-1 max-w-md relative">
+          <svg class="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color:var(--text-muted)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="searchInput" type="text" placeholder="Search C4D files, tags, HDRIs..."
+            class="ap-input w-full h-9 pl-9 pr-16 rounded-full text-xs shadow-xs" />
+          <button id="btnCmdPalette" type="button" title="Command Palette (Ctrl+K)"
+            class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-full font-mono text-[10px] border"
+            style="background:var(--bg-subtle); border-color:var(--border); color:var(--text-muted);">Ctrl+K</button>
+        </div>
+
+        <!-- Right: Pill View Popover, Zoom Pill, Daylight/Darkroom Pill, Inspector & Settings Circles -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- View Options Popover -->
+          <div class="relative" id="viewMenuWrap">
+            <button id="btnViewMenu" type="button"
+              class="ap-capsule h-8 px-3 rounded-full text-xs font-medium flex items-center gap-1.5 transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span id="viewBtnLabel">View</span>
+            </button>
+            <div id="viewMenuPopover" class="hidden ap-popover absolute right-0 mt-2 w-64 rounded-2xl z-50 overflow-hidden"></div>
+          </div>
+
+          <!-- Zoom Slider Pill -->
+          <div class="ap-capsule hidden xl:flex items-center gap-1.5 px-3 h-8 rounded-full">
+            <input id="topZoom" type="range" min="2" max="5" step="1" value="3"
+              class="w-16 cursor-pointer" style="accent-color:var(--accent);" title="Thumbnail Size" />
+          </div>
+
+          <!-- Daylight / Darkroom Segmented Pill -->
+          <div class="flex items-center p-0.5 rounded-full border" style="background:var(--bg-subtle); border-color:var(--border);">
+            <button id="btnLight" type="button" title="Atelier Daylight" class="w-7 h-7 rounded-full flex items-center justify-center transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </button>
+            <button id="btnDark" type="button" title="Atelier Darkroom" class="w-7 h-7 rounded-full flex items-center justify-center transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </button>
+          </div>
+
+          <!-- Inspector Toggle Circle -->
+          <button id="btnToggleInspector" type="button" title="Toggle Inspector (I)"
+            class="ap-capsule w-8 h-8 rounded-full flex items-center justify-center transition"
+            style="color:var(--text-secondary);">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg>
+          </button>
+
+          <!-- Settings Circle -->
+          <button id="btnSettings" type="button" title="Settings & C4D Bridge"
+            class="ap-capsule w-8 h-8 rounded-full flex items-center justify-center transition"
+            style="color:var(--text-secondary);">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ACTIVE FILTER PILLS BAR -->
+      <div id="activeFilterStrip" class="hidden px-5 py-2 flex flex-wrap items-center gap-1.5 shrink-0"
+        style="background:var(--bg-toolbar); border-bottom:1px solid var(--border-subtle);"></div>
+
+      <!-- SCROLLABLE GALLERY VIEWPORT -->
+      <main id="galleryCanvas" class="flex-1 overflow-y-auto p-5 min-w-0">
+        <div id="galleryGrid"></div>
+      </main>
+
+      <!-- DOCKED BOTTOM STATUS BAR (Grounded Eagle Shell + Pro Pill Controls) -->
+      <footer id="statusBar" class="h-10 shrink-0 px-4 flex items-center justify-between gap-4 text-xs"
+        style="background:var(--bg-statusbar); border-top:1px solid var(--border); color:var(--text-muted);">
+      </footer>
+    </div>
+
+    <!-- 3. DOCKED RIGHT INSPECTOR (Clean Atelier Pro surface, pill tags, pill inputs & dropdowns, rounded-2xl notes) -->
+    <aside id="inspectorPanel" class="w-[304px] shrink-0 flex flex-col overflow-hidden"
+      style="background:var(--bg-inspector); border-left:1px solid var(--border);">
+    </aside>
+
+    <!-- HIDDEN FILE INPUTS -->
+    <input id="fileInputThumb" type="file" accept="image/*" class="hidden" />
+    <input id="fileInputC4d" type="file" accept=".c4d" multiple class="hidden" />
+
+    <!-- MODALS & TOASTS -->
+    <div id="quickLookModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-6"></div>
+    <div id="cmdModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-start justify-center pt-20 p-4"></div>
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"></div>
+    <div id="importQueueToast" class="hidden ap-popover fixed bottom-14 right-4 z-40 w-72 rounded-2xl overflow-hidden"></div>
+    <div id="actionToast" class="hidden ap-popover fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-medium flex items-center gap-3"></div>
+  </div>
+
+  <script>
+    function svgUri(svg) {
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+    }
+
+    const RENDERS = {
+      ribbons: svgUri(`<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rb-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e9e6ee"/><stop offset="100%" stop-color="#d2d7e2"/></linearGradient><linearGradient id="rb-1" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#ffffff"/><stop offset="30%" stop-color="#c4b5fd"/><stop offset="60%" stop-color="#67e8f9"/><stop offset="85%" stop-color="#fbcfe8"/><stop offset="100%" stop-color="#e2e8f0"/></linearGradient></defs><rect width="640" height="400" fill="url(#rb-bg)"/><path d="M-20,270 C110,90 250,350 400,150 C500,20 580,140 670,90 L670,220 C560,290 480,150 380,260 C230,420 110,180 -20,360 Z" fill="url(#rb-1)"/><path d="M-20,310 C140,160 280,360 450,190 C540,100 610,190 670,150" fill="none" stroke="#fff" stroke-width="6" opacity="0.7"/></svg>`),
+      brass: svgUri(`<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="br-bg" cx="50%" cy="40%" r="70%"><stop offset="0%" stop-color="#d5cec2"/><stop offset="100%" stop-color="#a8a092"/></radialGradient><radialGradient id="br-gold" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#fef3c7"/><stop offset="30%" stop-color="#ca8a04"/><stop offset="70%" stop-color="#5c4012"/><stop offset="100%" stop-color="#291d08"/></radialGradient><radialGradient id="br-silver" cx="65%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#475569"/></radialGradient></defs><rect width="400" height="400" fill="url(#br-bg)"/><ellipse cx="200" cy="338" rx="96" ry="20" fill="#2c261d" opacity="0.35"/><rect x="130" y="294" width="140" height="36" rx="18" fill="url(#br-gold)"/><circle cx="200" cy="196" r="118" fill="url(#br-silver)"/><path d="M200,78 A118,118 0 0,0 200,314 C168,280 168,112 200,78 Z" fill="url(#br-gold)"/><circle cx="170" cy="168" r="46" fill="#2e2412" stroke="#facc15" stroke-width="4" opacity="0.9"/><circle cx="164" cy="160" r="24" fill="url(#br-gold)"/></svg>`),
+      vase: svgUri(`<svg viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="vs-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ece8e0"/><stop offset="100%" stop-color="#d6cfc2"/></linearGradient><radialGradient id="vs-clay" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#ded8cc"/><stop offset="100%" stop-color="#9e9688"/></radialGradient></defs><rect width="400" height="420" fill="url(#vs-bg)"/><ellipse cx="205" cy="355" rx="76" ry="15" fill="#524c42" opacity="0.22"/><path d="M168,88 C168,78 232,78 232,88 L224,148 C275,180 286,288 242,346 C220,356 180,356 158,346 C114,288 125,180 176,148 Z" fill="url(#vs-clay)"/><ellipse cx="200" cy="86" rx="32" ry="7" fill="#b8b0a2"/></svg>`),
+      bottle: svgUri(`<svg viewBox="0 0 380 480" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bt-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d8cbc0"/><stop offset="100%" stop-color="#a69385"/></linearGradient><linearGradient id="bt-glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff7ed" stop-opacity="0.85"/><stop offset="30%" stop-color="#d9a07b" stop-opacity="0.72"/><stop offset="70%" stop-color="#9a6445" stop-opacity="0.65"/><stop offset="100%" stop-color="#fef3c7" stop-opacity="0.85"/></linearGradient></defs><rect width="380" height="480" fill="url(#bt-bg)"/><ellipse cx="195" cy="408" rx="88" ry="16" fill="#432818" opacity="0.26"/><rect x="155" y="102" width="70" height="62" rx="8" fill="#efeae6" opacity="0.85"/><rect x="174" y="164" width="32" height="24" fill="#b48a6b"/><rect x="108" y="188" width="164" height="214" rx="22" fill="url(#bt-glass)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2"/><g stroke="#fff" stroke-opacity="0.28" stroke-width="2"><line x1="130" y1="200" x2="130" y2="390"/><line x1="150" y1="200" x2="150" y2="390"/><line x1="170" y1="200" x2="170" y2="390"/><line x1="190" y1="200" x2="190" y2="390"/><line x1="210" y1="200" x2="210" y2="390"/><line x1="230" y1="200" x2="230" y2="390"/><line x1="250" y1="200" x2="250" y2="390"/></g></svg>`),
+      drone: svgUri(`<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="dr-bg" cx="50%" cy="45%" r="65%"><stop offset="0%" stop-color="#c4c7cc"/><stop offset="100%" stop-color="#7c8089"/></radialGradient><linearGradient id="dr-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6b7280"/><stop offset="55%" stop-color="#27272a"/><stop offset="100%" stop-color="#111113"/></linearGradient></defs><rect width="640" height="400" fill="url(#dr-bg)"/><ellipse cx="320" cy="316" rx="185" ry="26" fill="#000" opacity="0.28"/><g stroke="#27272a" stroke-width="18" stroke-linecap="round"><line x1="260" y1="195" x2="135" y2="132"/><line x1="380" y1="195" x2="505" y2="132"/><line x1="255" y1="215" x2="120" y2="270"/><line x1="385" y1="215" x2="520" y2="270"/></g><ellipse cx="135" cy="126" rx="78" ry="12" fill="#18181b" opacity="0.72"/><ellipse cx="505" cy="126" rx="78" ry="12" fill="#18181b" opacity="0.72"/><ellipse cx="120" cy="264" rx="84" ry="13" fill="#18181b" opacity="0.72"/><ellipse cx="520" cy="264" rx="84" ry="13" fill="#18181b" opacity="0.72"/><rect x="236" y="160" width="168" height="82" rx="22" fill="url(#dr-body)" stroke="#9ca3af" stroke-opacity="0.35" stroke-width="2"/><circle cx="320" cy="206" r="24" fill="#09090b" stroke="#60a5fa" stroke-width="3"/></svg>`),
+      pearl: svgUri(`<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="pr-bg" cx="50%" cy="40%" r="70%"><stop offset="0%" stop-color="#ded8ce"/><stop offset="100%" stop-color="#b4aca0"/></radialGradient><radialGradient id="pr-orb" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#e0e7ff"/><stop offset="65%" stop-color="#d1fae5"/><stop offset="85%" stop-color="#fce7f3"/><stop offset="100%" stop-color="#64748b"/></radialGradient></defs><rect width="400" height="400" fill="url(#pr-bg)"/><ellipse cx="200" cy="338" rx="95" ry="19" fill="#3b362e" opacity="0.28"/><circle cx="200" cy="198" r="118" fill="url(#pr-orb)"/><circle cx="176" cy="166" r="44" fill="#1e293b" opacity="0.82"/><circle cx="164" cy="154" r="22" fill="#e2e8f0" opacity="0.9"/></svg>`),
+      atrium: svgUri(`<svg viewBox="0 0 380 480" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="at-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5a564f"/><stop offset="100%" stop-color="#2b2824"/></linearGradient><linearGradient id="at-beam" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0%" stop-color="#fff8e7" stop-opacity="0.75"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0.06"/></linearGradient></defs><rect width="380" height="480" fill="url(#at-wall)"/><polygon points="160,0 380,0 380,140 245,140" fill="#fef3c7" opacity="0.88"/><polygon points="160,0 245,140 120,420 20,380" fill="url(#at-beam)"/><rect x="0" y="360" width="380" height="120" fill="#3a3630"/><polygon points="40,360 220,360 290,480 0,480" fill="#d6cbb8" opacity="0.35"/><rect x="245" y="140" width="135" height="220" fill="#1e1c19"/></svg>`),
+      coupling: svgUri(`<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cp-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#eaedf2"/><stop offset="100%" stop-color="#cfd5df"/></linearGradient><linearGradient id="cp-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#94a3b8"/><stop offset="50%" stop-color="#475569"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><rect width="400" height="400" fill="url(#cp-bg)"/><ellipse cx="200" cy="316" rx="115" ry="22" fill="#1e293b" opacity="0.22"/><rect x="92" y="132" width="216" height="136" rx="20" fill="url(#cp-metal)" stroke="#e2e8f0" stroke-width="2"/><circle cx="152" cy="200" r="44" fill="#0f172a" stroke="#cbd5e1" stroke-width="6"/><circle cx="152" cy="200" r="20" fill="#f97316"/><circle cx="256" cy="200" r="34" fill="#0f172a" stroke="#94a3b8" stroke-width="5"/></svg>`),
+      amberStage: svgUri(`<svg viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="as-bg" cx="50%" cy="68%" r="65%"><stop offset="0%" stop-color="#b45309"/><stop offset="45%" stop-color="#451a03"/><stop offset="100%" stop-color="#0d0806"/></radialGradient><radialGradient id="as-spot" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fef3c7"/><stop offset="65%" stop-color="#f97316" stop-opacity="0.5"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient></defs><rect width="600" height="400" fill="url(#as-bg)"/><polygon points="90,30 140,30 330,330 220,330" fill="#fb923c" opacity="0.18"/><polygon points="510,30 460,30 270,330 380,330" fill="#fb923c" opacity="0.18"/><ellipse cx="300" cy="322" rx="145" ry="26" fill="url(#as-spot)"/><circle cx="115" cy="40" r="10" fill="#fef3c7"/><circle cx="485" cy="40" r="10" fill="#fef3c7"/></svg>`),
+      glassShader: svgUri(`<svg viewBox="0 0 480 340" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gs-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#cbd0d6"/><stop offset="100%" stop-color="#aeb4bc"/></linearGradient><radialGradient id="gs-ball" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="45%" stop-color="#e2e8f0" stop-opacity="0.45"/><stop offset="80%" stop-color="#64748b" stop-opacity="0.55"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0.85"/></radialGradient></defs><rect width="480" height="340" fill="url(#gs-bg)"/><ellipse cx="240" cy="285" rx="75" ry="15" fill="#1e293b" opacity="0.22"/><circle cx="240" cy="166" r="98" fill="url(#gs-ball)" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2"/><circle cx="222" cy="146" r="42" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="3"/><ellipse cx="206" cy="116" rx="22" ry="10" transform="rotate(-24 206 116)" fill="#ffffff" opacity="0.88"/></svg>`),
+      chromeSoftbox: svgUri(`<svg viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="cs-bg" cx="50%" cy="42%" r="68%"><stop offset="0%" stop-color="#2c2d35"/><stop offset="65%" stop-color="#111216"/><stop offset="100%" stop-color="#070709"/></radialGradient><radialGradient id="cs-sp" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="20%" stop-color="#d4d8e2"/><stop offset="55%" stop-color="#4b515e"/><stop offset="100%" stop-color="#181a20"/></radialGradient></defs><rect width="480" height="360" fill="url(#cs-bg)"/><polygon points="130,24 350,24 320,52 160,52" fill="#ffffff" opacity="0.92"/><ellipse cx="240" cy="295" rx="115" ry="20" fill="#000" opacity="0.6"/><circle cx="240" cy="196" r="84" fill="url(#cs-sp)"/><ellipse cx="216" cy="146" rx="28" ry="11" transform="rotate(-16 216 146)" fill="#ffffff" opacity="0.85"/></svg>`),
+      causticPrism: svgUri(`<svg viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="cp2-bg" cx="55%" cy="50%" r="65%"><stop offset="0%" stop-color="#1b262f"/><stop offset="100%" stop-color="#080b0e"/></radialGradient><linearGradient id="cp2-pr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.9"/><stop offset="50%" stop-color="#38bdf8" stop-opacity="0.42"/><stop offset="100%" stop-color="#f472b6" stop-opacity="0.5"/></linearGradient></defs><rect width="480" height="360" fill="url(#cp2-bg)"/><polygon points="245,235 435,280 398,312 212,262" fill="#38bdf8" opacity="0.25"/><polygon points="262,248 422,296 392,318 228,270" fill="#f472b6" opacity="0.22"/><polygon points="240,68 345,248 135,248" fill="url(#cp2-pr)" stroke="#bae6fd" stroke-width="1.5" stroke-opacity="0.75"/></svg>`)
+    };
+
+    const INITIAL_FILES = [
+      { id: 'f1', title: 'Kinetic_Ribbons_04.c4d', type: 'mograph', collection: 'c4', renderer: 'Redshift', sizeMB: 45, polys: '84K', objects: 19, frames: '0–180', ratio: '16/10', thumb: RENDERS.ribbons, swatches: ['#dcd9e6', '#c4b5fd', '#67e8f9', '#64748b'], tags: ['mograph', 'spline', 'iridescent'], notes: 'Spline Wrap + Delay Effector loop @ 30fps.', pool: [{ name: 'thinfilm_spectrum.exr', size: '14.2 MB', reused: true }, { name: 'studio_softbox_02.exr', size: '25.7 MB', reused: true }], missing: [], pendingPool: false },
+      { id: 'f2', title: 'Brass_Shaderball.c4d', type: 'model', collection: 'c1', renderer: 'Redshift', sizeMB: 12, polys: '42K', objects: 6, frames: '0–1', ratio: '1/1', thumb: RENDERS.brass, swatches: ['#d5cec2', '#ca8a04', '#cbd5e1', '#3b290b'], tags: ['lookdev', 'brass'], notes: 'Anisotropic brushed brass calibration ball.', pool: [{ name: 'brushed_metal_aniso.png', size: '6.4 MB', reused: false }, { name: 'studio_softbox_02.exr', size: '25.7 MB', reused: true }], missing: [], pendingPool: false },
+      { id: 'f3', title: 'Ceramic_Vase_Study.c4d', type: 'model', collection: 'c3', renderer: 'Redshift', sizeMB: 28, polys: '64K', objects: 4, frames: '0–60', ratio: '4/4.2', thumb: RENDERS.vase, swatches: ['#ece8e0', '#ded8cc', '#9e9688', '#524c42'], tags: ['ceramic', 'minimal'], notes: 'Drop any PNG/JPG onto this card to swap its thumbnail!', pool: [{ name: 'clay_microbump_4k.png', size: '18.1 MB', reused: false }], missing: [], pendingPool: false },
+      { id: 'f4', title: 'Studio_Bottle_Rig.c4d', type: 'light_setup', collection: 'c2', renderer: 'Redshift', sizeMB: 84, polys: '38K', objects: 14, frames: '0–120', ratio: '4/5', thumb: RENDERS.bottle, swatches: ['#d8cbc0', '#d9a07b', '#9a6445', '#432818'], tags: ['product', 'glass', 'warm'], notes: 'Dual strip softboxes + back bounce card for fluted bottle lookdev.', pool: [{ name: 'warm_cyc_hdri.exr', size: '31.5 MB', reused: true }, { name: 'softbox_gradient_v2.png', size: '4.8 MB', reused: true }], missing: [], pendingPool: false },
+      { id: 'f5', title: 'Redshift_Glass_Shader.c4d', type: 'light_setup', collection: 'c1', renderer: 'Redshift', sizeMB: 248, polys: '420K', objects: 11, frames: '0–90', ratio: '4/3', thumb: RENDERS.glassShader, swatches: ['#cbd0d6', '#e2e8f0', '#64748b', '#1e293b'], tags: ['Redshift', 'Lookdev', 'Glass', 'HDRI'], notes: 'Refractive dispersion preset with Abbe 38 + neutral lookdev dome.', pool: [{ name: 'studio_softbox_02.exr', size: '25.7 MB', reused: true }, { name: 'micro_roughness.png', size: '8.3 MB', reused: false }, { name: 'dispersion_lut.cube', size: '1.1 MB', reused: true }], missing: [], pendingPool: false },
+      { id: 'f6', title: 'Kitbash_Drone_v3.c4d', type: 'model', collection: 'c3', renderer: 'Redshift', sizeMB: 192, polys: '312K', objects: 84, frames: '0–120', ratio: '16/10', thumb: RENDERS.drone, swatches: ['#c4c7cc', '#6b7280', '#27272a', '#60a5fa'], tags: ['kitbash', 'hardsurface', 'drone'], notes: 'Clean quad topology, rigged rotors on XPresso controller.', pool: [{ name: 'carbon_fiber_4k.png', size: '21.4 MB', reused: false }, { name: 'scratches_roughness.png', size: '12.0 MB', reused: true }], missing: [], pendingPool: false },
+      { id: 'f7', title: 'Ceramic_Iridescent.c4d', type: 'mograph', collection: 'c4', renderer: 'Redshift', sizeMB: 14, polys: '28K', objects: 7, frames: '0–90', ratio: '1/1', thumb: RENDERS.pearl, swatches: ['#ded8ce', '#e0e7ff', '#d1fae5', '#64748b'], tags: ['iridescent', 'shader'], notes: 'Pearl glaze with Fresnel ramp and subtle bump.', pool: [{ name: 'studio_softbox_02.exr', size: '25.7 MB', reused: true }], missing: [], pendingPool: false },
+      { id: 'f8', title: 'Atrium_GI_Daylight.c4d', type: 'light_setup', collection: 'c2', renderer: 'Redshift', sizeMB: 310, polys: '128K', objects: 22, frames: '0–150', ratio: '4/5', thumb: RENDERS.atrium, swatches: ['#fef3c7', '#d6cbb8', '#5a564f', '#1e1c19'], tags: ['architecture', 'sun', 'GI'], notes: 'Physical Sun & Sky portal setup with atmospheric dust volume.', pool: [{ name: 'concrete_diff_4k.exr', size: '44.2 MB', reused: false }, { name: 'concrete_disp_4k.exr', size: '38.6 MB', reused: false }], missing: ['old_ivy_leaf_alpha.png'], pendingPool: false },
+      { id: 'f9', title: 'Hardsurface_Coupling.c4d', type: 'model', collection: 'c3', renderer: 'Standard', sizeMB: 42, polys: '94K', objects: 32, frames: '0–60', ratio: '1/1', thumb: RENDERS.coupling, swatches: ['#eaedf2', '#94a3b8', '#475569', '#f97316'], tags: ['hardsurface', 'kitbash', 'mech'], notes: 'Modular pneumatic joint with Standard PBR shaders.', pool: [{ name: 'anodized_bump.png', size: '9.2 MB', reused: false }], missing: [], pendingPool: true },
+      { id: 'f10', title: 'Volumetric_Amber_Stage.c4d', type: 'light_setup', collection: 'c2', renderer: 'Redshift', sizeMB: 31, polys: '3.2K', objects: 14, frames: '1000–1150', ratio: '3/2', thumb: RENDERS.amberStage, swatches: ['#fef3c7', '#f97316', '#7c2d12', '#0d0806'], tags: ['volumetric', 'moody', 'rim'], notes: 'Cross-lit theatrical amber spots with Redshift Environment fog.', pool: [{ name: 'warm_cyc_hdri.exr', size: '31.5 MB', reused: true }, { name: 'gobo_slats.png', size: '2.4 MB', reused: false }], missing: [], pendingPool: false },
+      { id: 'f11', title: 'Softbox_Chrome_Hero.c4d', type: 'light_setup', collection: 'c1', renderer: 'Redshift', sizeMB: 26, polys: '14.2K', objects: 18, frames: '0–120', ratio: '4/3', thumb: RENDERS.chromeSoftbox, swatches: ['#ffffff', '#94a3b8', '#2c2d35', '#070709'], tags: ['studio', 'hdri', 'chrome'], notes: 'Overhead hero softbox rig — great for metallic typography.', pool: [{ name: 'GSG_PRO_STUDIOS_METAL_004.exr', size: '25.7 MB', reused: true }], missing: [], pendingPool: false },
+      { id: 'f12', title: 'Caustic_Glass_Prism.c4d', type: 'mograph', collection: 'c4', renderer: 'Redshift', sizeMB: 17, polys: '6.4K', objects: 11, frames: '0–90', ratio: '4/3', thumb: RENDERS.causticPrism, swatches: ['#e0f2fe', '#38bdf8', '#f472b6', '#080b0e'], tags: ['caustics', 'dispersion'], notes: 'Photon caustics enabled on key area light.', pool: [{ name: 'studio_dark_rim.hdr', size: '16.9 MB', reused: false }], missing: [], pendingPool: false }
+    ];
+
+    const state = {
+      theme: 'light',
+      files: JSON.parse(JSON.stringify(INITIAL_FILES)),
+      collections: [
+        { id: 'c1', name: 'Studio HDRIs', color: '#d97706' },
+        { id: 'c2', name: 'Client Hero Rigs', color: '#0284c7' },
+        { id: 'c3', name: 'Hard-Surface Kitbash', color: '#18181b' },
+        { id: 'c4', name: 'MoGraph Pack', color: '#c026d3' }
+      ],
+      selectedId: 'f5',
+      filterType: 'all',
+      smartView: 'all',
+      collectionId: null,
+      tagFilter: null,
+      colorFilter: null,
+      search: '',
+      gridMode: 'masonry',
+      columns: 4,
+      inspectorOpen: true,
+      bridgeConnected: true,
+      orphanPoolCount: 3,
+      orphanPoolMB: 86.4,
+      viewOptions: {
+        showTitle: true,
+        showSize: true,
+        showTypePill: false,
+        showStatusBadges: true,
+        showHoverActions: true,
+        showCardFrame: true
+      },
+      lastDeleted: null
+    };
+
+    const TYPE_LABEL = { model: 'Model', light_setup: 'Light Setup', mograph: 'MoGraph' };
+
+    function isThumbsOnly() {
+      const v = state.viewOptions;
+      return !v.showTitle && !v.showSize && !v.showTypePill && !v.showStatusBadges && !v.showHoverActions && !v.showCardFrame;
+    }
+
+    function setThumbsOnly(on) {
+      const val = !on;
+      state.viewOptions = {
+        showTitle: val, showSize: val, showTypePill: false,
+        showStatusBadges: val, showHoverActions: val, showCardFrame: val
+      };
+      render();
+    }
+
+    function getFilteredFiles() {
+      const q = state.search.trim().toLowerCase();
+      return state.files.filter(f => {
+        if (state.smartView === 'missing' && f.missing.length === 0) return false;
+        if (state.smartView === 'pending' && !f.pendingPool) return false;
+        if (state.filterType !== 'all' && f.type !== state.filterType) return false;
+        if (state.collectionId && f.collection !== state.collectionId) return false;
+        if (state.tagFilter && !f.tags.some(t => t.toLowerCase() === state.tagFilter.toLowerCase())) return false;
+        if (state.colorFilter && !f.swatches.includes(state.colorFilter)) return false;
+        if (q) {
+          const hay = (f.title + ' ' + f.renderer + ' ' + f.tags.join(' ') + ' ' + f.notes + ' ' + f.pool.map(p => p.name).join(' ')).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(message, undoAction = null) {
+      const el = document.getElementById('actionToast');
+      el.innerHTML = `<span>${message}</span>` + (undoAction
+        ? `<button id="btnToastUndo" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ap-btn-primary">Undo</button>` : '');
+      el.classList.remove('hidden');
+      if (undoAction) {
+        document.getElementById('btnToastUndo').onclick = () => { undoAction(); el.classList.add('hidden'); };
+      }
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), undoAction ? 5000 : 2600);
+    }
+
+    function extractSwatchesFromDataUrl(dataUrl, cb) {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 24; c.height = 24;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, 24, 24);
+          const d = ctx.getImageData(0, 0, 24, 24).data;
+          const pts = [[4,4], [19,6], [12,12], [18,19]];
+          cb(pts.map(([x, y]) => {
+            const i = (y * 24 + x) * 4;
+            return '#' + d[i].toString(16).padStart(2,'0') + d[i+1].toString(16).padStart(2,'0') + d[i+2].toString(16).padStart(2,'0');
+          }));
+        } catch { cb(null); }
+      };
+      img.src = dataUrl;
+    }
+
+    function applyImageFileToCard(fileId, fileObj) {
+      if (!fileObj) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const target = state.files.find(f => f.id === fileId);
+        if (!target) return;
+        target.thumb = reader.result;
+        extractSwatchesFromDataUrl(reader.result, (sw) => { if (sw) target.swatches = sw; render(); });
+        render();
+        showToast(`Updated thumbnail for ${target.title}`);
+      };
+      reader.readAsDataURL(fileObj);
+    }
+
+    function simulateC4dImport(filename) {
+      const cleanName = filename.endsWith('.c4d') ? filename : filename + '.c4d';
+      const toast = document.getElementById('importQueueToast');
+      toast.classList.remove('hidden');
+      const setStage = (stage, done = false) => {
+        toast.innerHTML = `
+          <div class="px-3.5 py-2 text-[11px] font-semibold flex justify-between" style="border-bottom:1px solid var(--border); color:var(--text-secondary);">
+            <span>Import Queue</span><span>1</span>
+          </div>
+          <div class="px-3.5 py-2.5 flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full ${done ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'}"></span>
+            <div class="min-w-0"><div class="text-xs font-medium truncate">${cleanName}</div><div class="text-[10px]" style="color:var(--text-muted);">${stage}</div></div>
+          </div>`;
+      };
+      setStage('Extracting C4D embedded preview...');
+      const newId = 'f_' + Date.now();
+      state.files.unshift({
+        id: newId, title: cleanName, type: 'light_setup', collection: state.collectionId,
+        renderer: 'Redshift', sizeMB: 34, polys: '22.4K', objects: 16, frames: '0–120',
+        ratio: '4/3', thumb: RENDERS.chromeSoftbox,
+        swatches: ['#ffffff', '#94a3b8', '#2c2d35', '#070709'],
+        tags: ['imported', 'redshift'],
+        notes: 'Imported via ' + (state.bridgeConnected ? 'C4D 2025 Bridge' : 'Standalone Mode'),
+        pool: state.bridgeConnected ? [{ name: 'studio_softbox_02.exr', size: '25.7 MB', reused: true }] : [],
+        missing: [], pendingPool: !state.bridgeConnected
+      });
+      state.selectedId = newId;
+      render();
+      setTimeout(() => setStage(state.bridgeConnected ? 'Collecting & repathing to _pool/...' : 'Saved locally (Bridge offline)'), 650);
+      setTimeout(() => setStage(state.bridgeConnected ? 'Pooled 1 texture (25.7 MB saved)' : 'Imported — Pending Pool', true), 1400);
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    function deleteFileById(id) {
+      const idx = state.files.findIndex(f => f.id === id);
+      if (idx === -1) return;
+      const [removed] = state.files.splice(idx, 1);
+      state.lastDeleted = { item: removed, idx };
+      const filtered = getFilteredFiles();
+      state.selectedId = filtered[Math.min(idx, filtered.length - 1)]?.id || null;
+      render();
+      showToast(`Moved "${removed.title}" to Recycle Bin`, () => {
+        if (state.lastDeleted) {
+          state.files.splice(state.lastDeleted.idx, 0, state.lastDeleted.item);
+          state.selectedId = state.lastDeleted.item.id;
+          state.lastDeleted = null;
+          render();
+        }
+      });
+    }
+
+    // =========================================================================
+    // RENDER: TOP SEGMENTED TYPE CAPSULE (Image 1 exact pill aesthetic!)
+    // =========================================================================
+    function renderTopTypeCapsule() {
+      const cap = document.getElementById('topTypeCapsule');
+      const pills = [
+        { k: 'all', l: 'All' },
+        { k: 'model', l: 'Models' },
+        { k: 'light_setup', l: 'Lights' },
+        { k: 'mograph', l: 'MoGraph' }
+      ];
+      cap.innerHTML = pills.map(p => {
+        const act = state.filterType === p.k && state.smartView === 'all' && !state.collectionId;
+        return `<button data-top-type="${p.k}" class="px-3.5 py-1 rounded-full text-xs font-medium transition-all"
+          style="background:${act ? 'var(--accent)' : 'transparent'}; color:${act ? 'var(--accent-fg)' : 'var(--text-secondary)'}; font-weight:${act ? '600' : '500'};">${p.l}</button>`;
+      }).join('');
+      cap.querySelectorAll('[data-top-type]').forEach(btn => {
+        btn.onclick = () => {
+          state.filterType = btn.dataset.topType;
+          state.smartView = 'all';
+          state.collectionId = null;
+          render();
+        };
+      });
+    }
+
+    // =========================================================================
+    // RENDER: 1. DOCKED LEFT SIDEBAR (Image 3 exact clean white + soft pills!)
+    // =========================================================================
+    function renderSidebar() {
+      const sb = document.getElementById('leftSidebar');
+      const missingCount = state.files.filter(f => f.missing.length > 0).length;
+      const pendingCount = state.files.filter(f => f.pendingPool).length;
+      const tagMap = {};
+      state.files.forEach(f => f.tags.forEach(t => tagMap[t] = (tagMap[t] || 0) + 1));
+      const sortedTags = Object.entries(tagMap).sort((a,b) => b[1] - a[1]);
+
+      const isAll = state.smartView === 'all' && state.filterType === 'all' && !state.collectionId && !state.tagFilter;
+
+      sb.innerHTML = `
+        <!-- Brand Header (aligned with 56px top bar) -->
+        <div class="h-14 shrink-0 px-4 flex items-center justify-between" style="border-bottom:1px solid var(--border);">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-bold shadow-xs"
+              style="background:var(--accent); color:var(--accent-fg);">F</div>
+            <span class="text-sm font-semibold tracking-tight">FileBrowser</span>
+          </div>
+          <button id="btnSbBridge" class="px-2.5 py-0.5 rounded-full text-[10px] font-medium flex items-center gap-1.5 transition"
+            style="background:${state.bridgeConnected ? 'var(--live-bg)' : 'var(--bg-subtle)'}; color:${state.bridgeConnected ? 'var(--live-text)' : 'var(--text-muted)'};">
+            <span class="w-1.5 h-1.5 rounded-full" style="background:${state.bridgeConnected ? '#10b981' : 'var(--text-muted)'};"></span>
+            ${state.bridgeConnected ? 'C4D Live' : 'Offline'}
+          </button>
+        </div>
+
+        <!-- Scrollable Sections (Image 3 exact aesthetic) -->
+        <div class="flex-1 overflow-y-auto px-3.5 py-4 space-y-5">
+          <div>
+            <div class="px-2 mb-2 text-[10px] font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Smart Views</div>
+            <div class="space-y-1 text-xs">
+              <button data-smart="all" class="w-full px-3 py-1.5 rounded-xl flex items-center justify-between transition"
+                style="background:${isAll ? 'var(--nav-active)' : 'transparent'}; color:${isAll ? 'var(--text-primary)' : 'var(--text-secondary)'}; font-weight:${isAll?'600':'400'};">
+                <span>All Files</span>
+                <span class="text-[11px]" style="color:var(--text-muted);">${state.files.length}</span>
+              </button>
+              <button data-smart="missing" class="w-full px-3 py-1.5 rounded-xl flex items-center justify-between transition"
+                style="background:${state.smartView==='missing' ? 'var(--nav-active)' : 'transparent'}; color:${state.smartView==='missing' ? 'var(--text-primary)' : 'var(--text-secondary)'}; font-weight:${state.smartView==='missing'?'600':'400'};">
+                <span>Missing Files</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-full font-semibold" style="${missingCount ? 'background:var(--warn-bg);color:var(--warn-text);' : 'color:var(--text-muted);'}">${missingCount}</span>
+              </button>
+              <button data-smart="pending" class="w-full px-3 py-1.5 rounded-xl flex items-center justify-between transition"
+                style="background:${state.smartView==='pending' ? 'var(--nav-active)' : 'transparent'}; color:${state.smartView==='pending' ? 'var(--text-primary)' : 'var(--text-secondary)'}; font-weight:${state.smartView==='pending'?'600':'400'};">
+                <span>Pending C4D Pool</span>
+                <span class="text-[11px]" style="color:var(--text-muted);">${pendingCount}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-4" style="border-top:1px solid var(--border-subtle);">
+            <div class="px-2 mb-2 flex items-center justify-between">
+              <span class="text-[10px] font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Collections</span>
+              <button id="btnNewCol" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium ap-btn-subtle">+ New</button>
+            </div>
+            <div class="space-y-1 text-xs">
+              ${state.collections.map(c => {
+                const cnt = state.files.filter(f => f.collection === c.id).length;
+                const act = state.collectionId === c.id;
+                return `<button data-col="${c.id}" class="w-full px-3 py-1.5 rounded-xl flex items-center justify-between transition"
+                  style="background:${act ? 'var(--nav-active)' : 'transparent'}; color:${act ? 'var(--text-primary)' : 'var(--text-secondary)'}; font-weight:${act?'600':'400'};">
+                  <span class="flex items-center gap-2.5 truncate">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.color}"></span>
+                    <span class="truncate">${c.name}</span>
+                  </span>
+                  <span class="text-[11px]" style="color:var(--text-muted);">${cnt}</span>
+                </button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="pt-4" style="border-top:1px solid var(--border-subtle);">
+            <div class="px-2 mb-2 text-[10px] font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Tags</div>
+            <div class="flex flex-wrap gap-1.5 px-1">
+              ${sortedTags.map(([t, cnt]) => {
+                const act = state.tagFilter === t;
+                return `<button data-tag="${t}" class="px-2.5 py-0.5 rounded-full text-[11px] border transition"
+                  style="background:${act ? 'var(--accent)' : 'var(--bg-subtle)'}; color:${act ? 'var(--accent-fg)' : 'var(--text-secondary)'}; border-color:${act ? 'var(--accent)' : 'transparent'};">${t} <span class="opacity-60">${cnt}</span></button>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Docked Sidebar Footer -->
+        <div class="p-3.5 space-y-2" style="border-top:1px solid var(--border);">
+          <button id="btnImportSb" class="ap-btn-primary w-full py-2.5 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-xs">
+            <span>+ Import .c4d Files</span>
+          </button>
+          <div class="flex items-center justify-between text-[10px] px-1" style="color:var(--text-muted);">
+            <span>Shared _pool</span>
+            <span>1.4 GB · 410 MB saved</span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnSbBridge').onclick = () => openSettingsModal();
+      document.getElementById('btnImportSb').onclick = () => document.getElementById('fileInputC4d').click();
+      document.getElementById('btnNewCol').onclick = () => {
+        const name = prompt('New Collection Name:');
+        if (name && name.trim()) {
+          const colors = ['#0284c7','#059669','#d97706','#db2777','#7c3aed'];
+          state.collections.push({ id: 'c_' + Date.now(), name: name.trim(), color: colors[state.collections.length % colors.length] });
+          render();
+        }
+      };
+      sb.querySelectorAll('[data-smart]').forEach(b => b.onclick = () => {
+        state.smartView = b.dataset.smart; state.filterType = 'all'; state.collectionId = null; state.tagFilter = null; render();
+      });
+      sb.querySelectorAll('[data-col]').forEach(b => b.onclick = () => {
+        state.collectionId = state.collectionId === b.dataset.col ? null : b.dataset.col;
+        state.smartView = 'all'; state.filterType = 'all'; render();
+      });
+      sb.querySelectorAll('[data-tag]').forEach(b => b.onclick = () => {
+        state.tagFilter = state.tagFilter === b.dataset.tag ? null : b.dataset.tag; render();
+      });
+    }
+
+    // =========================================================================
+    // RENDER: 2. GALLERY GRID + DOCKED BOTTOM STATUS BAR
+    // =========================================================================
+    function renderGalleryAndStatus() {
+      const files = getFilteredFiles();
+
+      const strip = document.getElementById('activeFilterStrip');
+      const chips = [];
+      if (state.smartView === 'missing') chips.push({ label: 'Missing Files', clear: () => state.smartView = 'all' });
+      if (state.smartView === 'pending') chips.push({ label: 'Pending C4D Pool', clear: () => state.smartView = 'all' });
+      if (state.collectionId) {
+        const c = state.collections.find(x => x.id === state.collectionId);
+        if (c) chips.push({ label: c.name, clear: () => state.collectionId = null });
+      }
+      if (state.tagFilter) chips.push({ label: `#${state.tagFilter}`, clear: () => state.tagFilter = null });
+      if (state.colorFilter) chips.push({ label: state.colorFilter, swatch: state.colorFilter, clear: () => state.colorFilter = null });
+
+      if (chips.length) {
+        strip.classList.remove('hidden');
+        strip.innerHTML = chips.map((ch, i) => `
+          <button data-chip="${i}" class="px-3 py-1 rounded-full text-[11px] font-medium border flex items-center gap-1.5"
+            style="background:var(--bg-card); border-color:var(--border-strong); color:var(--text-primary);">
+            ${ch.swatch ? `<span class="w-2.5 h-2.5 rounded-full border border-black/15" style="background:${ch.swatch}"></span>` : ''}
+            <span>${ch.label}</span><span style="color:var(--text-muted);">×</span>
+          </button>`).join('');
+        strip.querySelectorAll('[data-chip]').forEach((b, i) => b.onclick = () => { chips[i].clear(); render(); });
+      } else {
+        strip.classList.add('hidden');
+      }
+
+      const grid = document.getElementById('galleryGrid');
+      if (files.length === 0) {
+        grid.className = 'h-72 flex flex-col items-center justify-center text-center';
+        grid.innerHTML = `<div class="text-sm font-semibold">No matching files</div><div class="text-xs mt-1" style="color:var(--text-muted);">Clear active filters or drop a .c4d file to import.</div>`;
+      } else {
+        const v = state.viewOptions;
+        const showFooter = v.showTitle || v.showSize || v.showTypePill;
+        const isMasonry = state.gridMode === 'masonry';
+
+        if (isMasonry) {
+          grid.className = 'masonry-grid';
+          grid.style.columnCount = String(state.columns);
+          grid.style.display = 'block';
+          grid.style.gridTemplateColumns = '';
+        } else {
+          grid.className = 'grid gap-4';
+          grid.style.columnCount = '';
+          grid.style.display = 'grid';
+          grid.style.gridTemplateColumns = `repeat(${state.columns}, minmax(0, 1fr))`;
+        }
+
+        grid.innerHTML = files.map(f => {
+          const sel = state.selectedId === f.id;
+          const aspectStyle = isMasonry ? `aspect-ratio:${f.ratio};` : 'aspect-ratio:4/3;';
+          const pad = v.showCardFrame ? 'p-2' : 'p-0';
+          const cls = v.showCardFrame ? 'ap-card' : 'border-2 border-transparent bg-transparent transition-transform hover:-translate-y-0.5';
+          const rad = v.showCardFrame ? 'rounded-xl' : 'rounded-2xl';
+
+          return `
+            <div data-card="${f.id}" class="${isMasonry ? 'masonry-item' : ''} group relative rounded-2xl overflow-hidden cursor-pointer ${cls} ${sel ? 'ap-card-selected' : ''} ${pad}">
+              <div class="relative w-full overflow-hidden ${rad}" style="${aspectStyle} background:var(--bg-subtle);">
+                <img src="${f.thumb}" alt="${f.title}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" draggable="false" />
+
+                ${v.showStatusBadges && (f.missing.length > 0 || f.pendingPool) ? `
+                  <div class="absolute top-2 left-2 flex gap-1 pointer-events-none">
+                    ${f.missing.length ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border backdrop-blur-md" style="background:var(--warn-bg); color:var(--warn-text); border-color:var(--warn-border);">⚠ ${f.missing.length}</span>` : ''}
+                    ${f.pendingPool ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-sky-900/75 text-sky-200 backdrop-blur-md">Pending Pool</span>` : ''}
+                  </div>` : ''}
+
+                <div data-drop-overlay="${f.id}" class="hidden absolute inset-0 backdrop-blur-xs flex flex-col items-center justify-center gap-1.5 pointer-events-none"
+                  style="background:var(--drop-bg); color:var(--drop-text);">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                  <span class="text-xs font-semibold">Drop image to set thumbnail</span>
+                </div>
+
+                ${v.showHoverActions ? `
+                  <div class="absolute top-2 right-2 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button data-act="quicklook" data-id="${f.id}" title="Quick Look (Space)" class="w-7 h-7 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center backdrop-blur-md">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                    <button data-act="swap" data-id="${f.id}" title="Replace Thumbnail" class="w-7 h-7 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center backdrop-blur-md">
+                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3-3a2 2 0 0 0-2.8 0L6 21"/></svg>
+                    </button>
+                  </div>` : ''}
+              </div>
+
+              ${showFooter ? `
+                <div class="${v.showCardFrame ? 'pt-2 px-1 pb-0.5' : 'pt-2 px-0.5'} flex items-center justify-between gap-2 text-xs">
+                  <div class="truncate">
+                    ${v.showTitle ? `<span class="font-medium" style="color:var(--text-primary);">${f.title}</span>` : ''}
+                    ${v.showTitle && v.showSize ? `<span class="mx-1" style="color:var(--text-muted);">·</span>` : ''}
+                    ${v.showSize ? `<span class="text-[11px]" style="color:var(--text-muted);">${f.sizeMB} MB</span>` : ''}
+                  </div>
+                  ${v.showTypePill ? `<span class="text-[10px] px-2 py-0.5 rounded-full shrink-0" style="background:var(--bg-subtle); color:var(--text-secondary);">${TYPE_LABEL[f.type]}</span>` : ''}
+                </div>` : ''}
+            </div>`;
+        }).join('');
+
+        grid.querySelectorAll('[data-card]').forEach(cardEl => {
+          const id = cardEl.dataset.card;
+          let depth = 0;
+          const overlay = cardEl.querySelector(`[data-drop-overlay="${id}"]`);
+          cardEl.onclick = () => { state.selectedId = id; render(); };
+          cardEl.ondblclick = () => openQuickLook(id);
+          cardEl.ondragenter = (e) => {
+            if (!e.dataTransfer?.types?.includes('Files')) return;
+            e.preventDefault(); e.stopPropagation(); depth++;
+            cardEl.classList.add('ap-card-drop'); overlay?.classList.remove('hidden');
+          };
+          cardEl.ondragover = (e) => {
+            if (!e.dataTransfer?.types?.includes('Files')) return;
+            e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy';
+          };
+          cardEl.ondragleave = (e) => {
+            e.stopPropagation(); depth = Math.max(0, depth - 1);
+            if (depth === 0) { cardEl.classList.remove('ap-card-drop'); overlay?.classList.add('hidden'); }
+          };
+          cardEl.ondrop = (e) => {
+            e.preventDefault(); e.stopPropagation(); depth = 0;
+            cardEl.classList.remove('ap-card-drop'); overlay?.classList.add('hidden');
+            const dropped = Array.from(e.dataTransfer.files || []);
+            const img = dropped.find(f => f.type.startsWith('image/') || /\.(png|jpe?g|webp|bmp)$/i.test(f.name));
+            const c4d = dropped.find(f => f.name.toLowerCase().endsWith('.c4d'));
+            if (img && !c4d) applyImageFileToCard(id, img);
+            else if (c4d) simulateC4dImport(c4d.name);
+          };
+        });
+
+        grid.querySelectorAll('[data-act]').forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.id;
+            if (btn.dataset.act === 'quicklook') openQuickLook(id);
+            if (btn.dataset.act === 'swap') {
+              const inp = document.getElementById('fileInputThumb');
+              inp.dataset.targetId = id; inp.click();
+            }
+          };
+        });
+      }
+
+      // Docked Bottom Status Bar with Lush Pro Pill Switchers!
+      const sel = state.files.find(f => f.id === state.selectedId);
+      const thumbsOnly = isThumbsOnly();
+      const sb = document.getElementById('statusBar');
+      sb.innerHTML = `
+        <div class="flex items-center gap-2.5 truncate text-[11px]">
+          <span class="font-medium" style="color:var(--text-secondary);">${files.length} ${files.length===1?'file':'files'}</span>
+          ${sel ? `<span>·</span><span class="truncate" style="color:var(--text-primary);">${sel.title} (${sel.sizeMB} MB)</span>` : ''}
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <!-- Pill Masonry / Uniform Switch -->
+          <div class="flex p-0.5 rounded-full border text-[10px]" style="background:var(--bg-subtle); border-color:var(--border);">
+            <button data-st-mode="masonry" class="px-2.5 py-0.5 rounded-full font-medium transition" style="background:${state.gridMode==='masonry'?'var(--accent)':'transparent'}; color:${state.gridMode==='masonry'?'var(--accent-fg)':'var(--text-secondary)'};">Masonry</button>
+            <button data-st-mode="uniform" class="px-2.5 py-0.5 rounded-full font-medium transition" style="background:${state.gridMode==='uniform'?'var(--accent)':'transparent'}; color:${state.gridMode==='uniform'?'var(--accent-fg)':'var(--text-secondary)'};">Uniform</button>
+          </div>
+          <!-- Pill Thumbs Only Toggle Switch -->
+          <button id="btnStatusThumbs" class="flex items-center gap-2 text-[11px] font-medium" style="color:var(--text-primary);">
+            <span class="w-7 h-4 rounded-full p-0.5 flex items-center transition"
+              style="background:${thumbsOnly ? 'var(--accent)' : 'var(--border-strong)'}; justify-content:${thumbsOnly ? 'flex-end' : 'flex-start'};">
+              <span class="w-3 h-3 rounded-full shadow-xs" style="background:${thumbsOnly ? 'var(--accent-fg)' : '#fff'};"></span>
+            </span>
+            <span>Thumbs Only</span>
+          </button>
+        </div>`;
+
+      sb.querySelectorAll('[data-st-mode]').forEach(b => b.onclick = () => { state.gridMode = b.dataset.stMode; render(); });
+      document.getElementById('btnStatusThumbs').onclick = () => setThumbsOnly(!thumbsOnly);
+    }
+
+    // =========================================================================
+    // RENDER: 3. DOCKED RIGHT INSPECTOR (Exact Image 2 pill tags, pill selects, rounded-2xl notes!)
+    // =========================================================================
+    function renderInspector() {
+      const panel = document.getElementById('inspectorPanel');
+      if (!state.inspectorOpen) {
+        panel.classList.add('hidden'); panel.classList.remove('flex'); return;
+      }
+      panel.classList.remove('hidden'); panel.classList.add('flex');
+
+      const f = state.files.find(x => x.id === state.selectedId);
+      if (!f) {
+        panel.innerHTML = `<div class="flex-1 flex flex-col items-center justify-center p-6 text-center"><div class="text-xs font-semibold">No File Selected</div><div class="text-[11px] mt-1" style="color:var(--text-muted);">Click any file to view metadata, tags, palette swatches, and linked _pool files.</div></div>`;
+        return;
+      }
+
+      panel.innerHTML = `
+        <div class="flex-1 overflow-y-auto p-4 space-y-4">
+          <!-- Title & Tech Subtitle -->
+          <div>
+            <input id="inspTitle" value="${f.title}" class="w-full text-sm font-semibold bg-transparent rounded-xl px-2 py-0.5 -mx-2 focus:outline-none" style="color:var(--text-primary);" />
+            <div class="text-[11px] mt-0.5" style="color:var(--text-muted);">${f.sizeMB} MB · ${f.polys} polys · ${f.renderer}</div>
+          </div>
+
+          <!-- Rounded Preview with Frosted Pill Controls -->
+          <div id="inspThumbZone" class="relative aspect-[4/3] rounded-2xl overflow-hidden border" style="border-color:var(--border); background:var(--bg-subtle);">
+            <img src="${f.thumb}" class="w-full h-full object-cover" />
+            <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5">
+              <button id="btnInspPaste" class="px-2.5 py-1 rounded-full bg-black/65 hover:bg-black/85 text-white text-[10px] font-medium backdrop-blur-md">Paste</button>
+              <button id="btnInspSwap" class="px-2.5 py-1 rounded-full bg-black/65 hover:bg-black/85 text-white text-[10px] font-medium backdrop-blur-md">Swap</button>
+            </div>
+          </div>
+
+          <!-- Palette Swatches -->
+          <div class="flex items-center justify-between px-1">
+            <div class="flex items-center gap-2">
+              ${f.swatches.map(hex => `<button data-swatch="${hex}" title="Filter by ${hex}" class="w-5 h-5 rounded-full border transition hover:scale-110" style="background:${hex}; border-color:var(--border-strong); ${state.colorFilter===hex ? 'outline:2px solid var(--accent); outline-offset:2px;' : ''}"></button>`).join('')}
+            </div>
+            <span class="text-[10px] font-medium" style="color:var(--text-muted);">Palette</span>
+          </div>
+
+          <!-- Exact Image 2 Pill Tags + Pill Tag Input -->
+          <div>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              ${f.tags.map(t => `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] border" style="background:var(--bg-subtle); border-color:var(--border); color:var(--text-secondary);"><button data-filter-tag="${t}" class="hover:underline">${t}</button><button data-rm-tag="${t}" class="opacity-55 hover:opacity-100">×</button></span>`).join('')}
+            </div>
+            <form id="inspTagForm" class="flex gap-1.5">
+              <input id="inspTagInput" placeholder="Add tag + Enter..." class="ap-input flex-1 h-8 px-3.5 rounded-full text-xs" />
+              <button type="submit" class="ap-btn-subtle h-8 w-8 rounded-full flex items-center justify-center text-sm">+</button>
+            </form>
+          </div>
+
+          <!-- Exact Image 2 Pill Dropdowns -->
+          <div class="grid grid-cols-2 gap-2">
+            <select id="inspType" class="ap-input h-9 px-3 rounded-full text-xs cursor-pointer">
+              <option value="model" ${f.type==='model'?'selected':''}>Model</option>
+              <option value="light_setup" ${f.type==='light_setup'?'selected':''}>Light Setup</option>
+              <option value="mograph" ${f.type==='mograph'?'selected':''}>MoGraph</option>
+            </select>
+            <select id="inspCol" class="ap-input h-9 px-3 rounded-full text-xs cursor-pointer">
+              <option value="">No Collection</option>
+              ${state.collections.map(c => `<option value="${c.id}" ${f.collection===c.id?'selected':''}>${c.name}</option>`).join('')}
+            </select>
+          </div>
+
+          <!-- Exact Image 2 Soft Rounded-2xl Notes Box -->
+          <textarea id="inspNotes" rows="3" placeholder="Scene notes..." class="ap-input w-full p-3 rounded-2xl text-xs resize-none leading-relaxed">${f.notes}</textarea>
+
+          ${f.missing.length ? `
+            <div class="p-3 rounded-2xl border text-[11px]" style="background:var(--warn-bg); border-color:var(--warn-border); color:var(--warn-text);">
+              <div class="font-semibold">⚠ Missing Linked File (${f.missing.length})</div>
+              <div class="font-mono text-[10px] truncate mt-0.5">${f.missing.join(', ')}</div>
+            </div>` : ''}
+
+          <!-- Shared _pool -->
+          <div class="p-3 rounded-2xl border space-y-2" style="background:var(--bg-card); border-color:var(--border);">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono font-semibold" style="color:var(--text-muted);">_pool</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-medium" style="background:var(--live-bg); color:var(--live-text);">${f.pool.length} linked</span>
+            </div>
+            ${f.pool.length === 0 ? `<div class="text-[11px]" style="color:var(--text-muted);">Awaiting C4D Pool sync</div>` : f.pool.map(p => `
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="truncate font-mono" style="color:var(--text-secondary);">${p.reused ? '✓ ' : ''}${p.name}</span>
+                <span class="shrink-0 text-[10px]" style="color:var(--text-muted);">${p.size}</span>
+              </div>`).join('')}
+          </div>
+
+          <!-- Pill Primary CTAs -->
+          <div class="space-y-2 pt-1">
+            <button id="btnOpenC4d" class="ap-btn-primary w-full py-2.5 rounded-full text-xs font-semibold transition">Open in C4D</button>
+            <button id="btnExportCopy" class="ap-btn-subtle w-full py-2 rounded-full text-xs font-medium transition">Export Copy</button>
+          </div>
+        </div>
+
+        <!-- Docked Inspector Footer (aligned with 40px status bar) -->
+        <div class="h-10 shrink-0 px-4 flex items-center justify-between text-[11px]" style="background:var(--bg-statusbar); border-top:1px solid var(--border); color:var(--text-muted);">
+          <button id="btnReveal" class="hover:underline">Explorer</button>
+          <button id="btnResync" class="hover:underline">Resync</button>
+          <button id="btnInspDelete" class="hover:text-red-500 transition">Delete (Del)</button>
+        </div>
+      `;
+
+      const titleEl = document.getElementById('inspTitle');
+      titleEl.onblur = () => { if (titleEl.value.trim()) { f.title = titleEl.value.trim(); renderGalleryAndStatus(); } };
+      titleEl.onkeydown = (e) => { if (e.key === 'Enter') titleEl.blur(); };
+      document.getElementById('btnInspSwap').onclick = () => { const inp = document.getElementById('fileInputThumb'); inp.dataset.targetId = f.id; inp.click(); };
+      document.getElementById('btnInspPaste').onclick = () => showToast('Copy any image and press Ctrl+V to paste directly!');
+      panel.querySelectorAll('[data-swatch]').forEach(btn => btn.onclick = () => {
+        state.colorFilter = state.colorFilter === btn.dataset.swatch ? null : btn.dataset.swatch; render();
+      });
+      document.getElementById('inspTagForm').onsubmit = (e) => {
+        e.preventDefault(); const v = document.getElementById('inspTagInput').value.trim().replace(/^#/, '');
+        if (v && !f.tags.includes(v)) { f.tags.push(v); render(); }
+      };
+      panel.querySelectorAll('[data-rm-tag]').forEach(b => b.onclick = () => { f.tags = f.tags.filter(t => t !== b.dataset.rmTag); render(); });
+      panel.querySelectorAll('[data-filter-tag]').forEach(b => b.onclick = () => { state.tagFilter = b.dataset.filterTag; render(); });
+      document.getElementById('inspType').onchange = (e) => { f.type = e.target.value; render(); };
+      document.getElementById('inspCol').onchange = (e) => { f.collection = e.target.value || null; render(); };
+      document.getElementById('inspNotes').onblur = (e) => { f.notes = e.target.value; };
+      document.getElementById('btnOpenC4d').onclick = () => showToast(`Opening ${f.title} in Cinema 4D 2025...`);
+      document.getElementById('btnExportCopy').onclick = () => showToast(`Exported standalone copy (+ ${f.pool.length} pooled files)`);
+      document.getElementById('btnReveal').onclick = () => showToast(`Revealing ${f.title} in Windows Explorer`);
+      document.getElementById('btnResync').onclick = () => { f.pendingPool = false; render(); showToast(`Resynced ${f.title} via C4D 2025 Bridge`); };
+      document.getElementById('btnInspDelete').onclick = () => deleteFileById(f.id);
+
+      const tz = document.getElementById('inspThumbZone');
+      tz.ondragover = (e) => { e.preventDefault(); tz.classList.add('ap-card-drop'); };
+      tz.ondragleave = () => tz.classList.remove('ap-card-drop');
+      tz.ondrop = (e) => {
+        e.preventDefault(); tz.classList.remove('ap-card-drop');
+        const img = Array.from(e.dataTransfer.files || []).find(x => x.type.startsWith('image/'));
+        if (img) applyImageFileToCard(f.id, img);
+      };
+    }
+
+    // =========================================================================
+    // RENDER: EXACT IMAGE 4 VIEW POPOVER (Rounded-2xl + Pill Segmented + Pill Switches)
+    // =========================================================================
+    function renderViewMenu() {
+      const pop = document.getElementById('viewMenuPopover');
+      const v = state.viewOptions;
+      const thumbsOnly = isThumbsOnly();
+      document.getElementById('viewBtnLabel').textContent = thumbsOnly ? 'Thumbs Only' : 'View';
+      const rows = [
+        ['showTitle', 'File Title'], ['showSize', 'File Size'], ['showTypePill', 'File Type Pill'],
+        ['showStatusBadges', 'Status Badges'], ['showHoverActions', 'Hover Quick Actions'], ['showCardFrame', 'Gallery Mat Frame']
+      ];
+      pop.innerHTML = `
+        <div class="px-4 py-3 flex items-center justify-between" style="border-bottom:1px solid var(--border);">
+          <span class="text-[11px] font-semibold uppercase tracking-wider" style="color:var(--text-muted);">Grid Layout</span>
+          <div class="flex p-0.5 rounded-full border text-[11px]" style="background:var(--bg-subtle); border-color:var(--border);">
+            <button data-gm="masonry" class="px-2.5 py-0.5 rounded-full font-medium transition" style="background:${state.gridMode==='masonry'?'var(--accent)':'transparent'}; color:${state.gridMode==='masonry'?'var(--accent-fg)':'var(--text-secondary)'};">Masonry</button>
+            <button data-gm="uniform" class="px-2.5 py-0.5 rounded-full font-medium transition" style="background:${state.gridMode==='uniform'?'var(--accent)':'transparent'}; color:${state.gridMode==='uniform'?'var(--accent-fg)':'var(--text-secondary)'};">Uniform</button>
+          </div>
+        </div>
+        <div class="p-2.5 space-y-1">
+          ${rows.map(([k, lbl]) => `
+            <button data-vo="${k}" class="w-full px-2.5 py-1.5 rounded-xl flex items-center justify-between text-xs hover:opacity-85">
+              <span>${lbl}</span>
+              <span class="w-8 h-4.5 rounded-full p-0.5 flex items-center transition" style="background:${v[k]?'var(--accent)':'var(--border-strong)'}; justify-content:${v[k]?'flex-end':'flex-start'};">
+                <span class="w-3.5 h-3.5 rounded-full shadow-xs" style="background:${v[k]?'var(--accent-fg)':'#fff'};"></span>
+              </span>
+            </button>`).join('')}
+        </div>
+        <div class="p-2.5 grid grid-cols-2 gap-2" style="border-top:1px solid var(--border);">
+          <button id="btnMenuTO" class="py-2 rounded-full text-xs font-medium ${thumbsOnly ? 'ap-btn-primary' : 'ap-btn-subtle'}">Thumbnail Only</button>
+          <button id="btnMenuAll" class="py-2 rounded-full text-xs font-medium ${!thumbsOnly ? 'ap-btn-primary' : 'ap-btn-subtle'}">Show All</button>
+        </div>`;
+      pop.querySelectorAll('[data-gm]').forEach(b => b.onclick = () => { state.gridMode = b.dataset.gm; render(); });
+      pop.querySelectorAll('[data-vo]').forEach(b => b.onclick = () => { state.viewOptions[b.dataset.vo] = !state.viewOptions[b.dataset.vo]; render(); });
+      document.getElementById('btnMenuTO').onclick = () => setThumbsOnly(true);
+      document.getElementById('btnMenuAll').onclick = () => setThumbsOnly(false);
+    }
+
+    function openQuickLook(id) {
+      const f = state.files.find(x => x.id === id);
+      if (!f) return;
+      const m = document.getElementById('quickLookModal');
+      m.classList.remove('hidden');
+      m.innerHTML = `
+        <div class="ap-popover max-w-3xl w-full rounded-3xl overflow-hidden flex flex-col" onclick="event.stopPropagation()">
+          <div class="px-5 py-3.5 flex items-center justify-between" style="border-bottom:1px solid var(--border);">
+            <div><div class="text-sm font-semibold">${f.title}</div><div class="text-[11px]" style="color:var(--text-muted);">${f.renderer} · ${f.polys} polys · ${f.sizeMB} MB</div></div>
+            <button id="btnCloseQL" class="px-3 py-1 rounded-full text-xs ap-btn-subtle">Esc</button>
+          </div>
+          <div class="p-4 flex items-center justify-center max-h-[65vh]" style="background:var(--bg-canvas);">
+            <img src="${f.thumb}" class="max-h-[58vh] rounded-2xl shadow-lg object-contain" />
+          </div>
+          <div class="px-5 py-3 flex items-center justify-between" style="border-top:1px solid var(--border);">
+            <div class="flex items-center gap-1.5">${f.swatches.map(hex => `<span class="w-4 h-4 rounded-full border border-black/15" style="background:${hex}"></span>`).join('')}</div>
+            <div class="flex gap-2">
+              <button onclick="showToast('Exported standalone copy')" class="px-3.5 py-1.5 rounded-full text-xs ap-btn-subtle">Export Copy</button>
+              <button onclick="showToast('Opening in Cinema 4D 2025...')" class="px-4 py-1.5 rounded-full text-xs font-semibold ap-btn-primary">Open in C4D</button>
+            </div>
+          </div>
+        </div>`;
+      m.onclick = () => m.classList.add('hidden');
+      document.getElementById('btnCloseQL').onclick = () => m.classList.add('hidden');
+    }
+
+    function openCommandPalette() {
+      const m = document.getElementById('cmdModal');
+      m.classList.remove('hidden');
+      const cmds = [
+        { label: `Switch to ${state.theme === 'light' ? 'Atelier Darkroom (Dark)' : 'Atelier Daylight (Light)'}`, hint: 'Theme', run: () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; render(); } },
+        { label: isThumbsOnly() ? 'Exit Thumbnail Only Mode' : 'Enter Thumbnail Only Mode', hint: 'View', run: () => setThumbsOnly(!isThumbsOnly()) },
+        { label: `Switch Grid to ${state.gridMode === 'masonry' ? 'Uniform 4:3' : 'Masonry'}`, hint: 'Layout', run: () => { state.gridMode = state.gridMode === 'masonry' ? 'uniform' : 'masonry'; render(); } },
+        { label: 'Simulate Importing a .c4d File', hint: 'Demo', run: () => simulateC4dImport('Studio_Rim_Setup_09.c4d') },
+        { label: 'Open Settings & C4D Bridge', hint: 'Prefs', run: () => openSettingsModal() }
+      ];
+      const renderList = (q = '') => {
+        const ql = q.toLowerCase();
+        const hits = state.files.filter(f => f.title.toLowerCase().includes(ql)).slice(0, 4).map(f => ({
+          label: `Select ${f.title}`, hint: f.renderer, run: () => { state.selectedId = f.id; state.inspectorOpen = true; render(); }
+        }));
+        const all = [...cmds.filter(c => c.label.toLowerCase().includes(ql)), ...hits];
+        document.getElementById('cmdList').innerHTML = all.map((c, i) => `
+          <button data-cmd="${i}" class="w-full px-4 py-2.5 flex items-center justify-between text-xs text-left hover:opacity-80" style="border-bottom:1px solid var(--border-subtle);">
+            <span class="font-medium">${c.label}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full" style="background:var(--bg-subtle); color:var(--text-muted);">${c.hint}</span>
+          </button>`).join('');
+        document.querySelectorAll('[data-cmd]').forEach((b, i) => b.onclick = () => { m.classList.add('hidden'); all[i].run(); });
+      };
+      m.innerHTML = `<div class="ap-popover w-full max-w-md rounded-2xl overflow-hidden" onclick="event.stopPropagation()"><div class="p-3" style="border-bottom:1px solid var(--border);"><input id="cmdInput" autofocus placeholder="Type a command or file name..." class="ap-input w-full h-9 px-3.5 rounded-full text-xs" /></div><div id="cmdList" class="max-h-64 overflow-y-auto"></div></div>`;
+      m.onclick = () => m.classList.add('hidden');
+      renderList('');
+      document.getElementById('cmdInput').oninput = (e) => renderList(e.target.value);
+    }
+
+    function openSettingsModal() {
+      const m = document.getElementById('settingsModal');
+      m.classList.remove('hidden');
+      m.innerHTML = `
+        <div class="ap-popover w-full max-w-lg rounded-3xl overflow-hidden" onclick="event.stopPropagation()">
+          <div class="px-5 py-4 flex items-center justify-between" style="border-bottom:1px solid var(--border);">
+            <span class="text-sm font-semibold">Settings &amp; C4D 2025 Bridge</span>
+            <button id="btnCloseSet" class="px-2.5 py-1 rounded-full text-xs ap-btn-subtle">✕</button>
+          </div>
+          <div class="p-5 space-y-4 text-xs">
+            <div class="p-3.5 rounded-2xl border space-y-2" style="background:var(--bg-canvas); border-color:var(--border);">
+              <div class="flex items-center justify-between"><span class="font-semibold">Dropbox Shared _pool Path</span><button id="btnCopyPool" class="px-3 py-1 rounded-full text-[11px] font-medium ap-btn-primary">Copy Path</button></div>
+              <div class="font-mono text-[11px] break-all" style="color:var(--text-secondary);">C:\\Users\\rafa\\Dropbox (Personal)\\02_Resources\\06_Reference\\06_FileBrowser\\_pool</div>
+            </div>
+            <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-3" style="background:var(--bg-canvas); border-color:var(--border);">
+              <div><div class="font-semibold">C4D 2025 Bridge Status</div><div class="text-[11px]" style="color:var(--text-muted);">Toggle simulated Bridge connection</div></div>
+              <button id="btnSimBridge" class="px-3 py-1.5 rounded-full text-xs font-medium ${state.bridgeConnected ? 'ap-btn-primary' : 'ap-btn-subtle'}">${state.bridgeConnected ? '● Connected' : '○ Offline'}</button>
+            </div>
+            <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-3" style="background:var(--bg-canvas); border-color:var(--border);">
+              <div><div class="font-semibold">Pool Garbage Collection</div><div class="text-[11px]" style="color:var(--text-muted);">${state.orphanPoolCount} unused orphan(s) · ${state.orphanPoolMB.toFixed(1)} MB</div></div>
+              <button id="btnCleanPool" class="px-3 py-1.5 rounded-full text-xs ap-btn-subtle" ${state.orphanPoolCount===0?'disabled':''}>Clean Pool</button>
+            </div>
+          </div>
+        </div>`;
+      m.onclick = () => m.classList.add('hidden');
+      document.getElementById('btnCloseSet').onclick = () => m.classList.add('hidden');
+      document.getElementById('btnCopyPool').onclick = () => { navigator.clipboard?.writeText('C:\\Users\\rafa\\Dropbox (Personal)\\02_Resources\\06_Reference\\06_FileBrowser\\_pool'); showToast('Copied _pool path!'); };
+      document.getElementById('btnSimBridge').onclick = () => { state.bridgeConnected = !state.bridgeConnected; render(); openSettingsModal(); };
+      document.getElementById('btnCleanPool').onclick = () => { const freed = state.orphanPoolMB; state.orphanPoolCount = 0; state.orphanPoolMB = 0; openSettingsModal(); showToast(`Freed ${freed.toFixed(1)} MB`); };
+    }
+
+    function renderThemeButtons() {
+      document.getElementById('app').setAttribute('data-theme', state.theme);
+      const bL = document.getElementById('btnLight');
+      const bD = document.getElementById('btnDark');
+      bL.style.background = state.theme === 'light' ? 'var(--bg-card)' : 'transparent';
+      bL.style.color = state.theme === 'light' ? 'var(--text-primary)' : 'var(--text-muted)';
+      bD.style.background = state.theme === 'dark' ? 'var(--bg-card)' : 'transparent';
+      bD.style.color = state.theme === 'dark' ? 'var(--text-primary)' : 'var(--text-muted)';
+    }
+
+    function render() {
+      renderThemeButtons();
+      renderTopTypeCapsule();
+      renderSidebar();
+      renderGalleryAndStatus();
+      renderInspector();
+      renderViewMenu();
+    }
+
+    // Event wiring
+    document.getElementById('searchInput').oninput = (e) => { state.search = e.target.value; renderGalleryAndStatus(); };
+    document.getElementById('topZoom').oninput = (e) => { state.columns = 7 - Number(e.target.value); renderGalleryAndStatus(); };
+    document.getElementById('btnLight').onclick = () => { state.theme = 'light'; render(); };
+    document.getElementById('btnDark').onclick = () => { state.theme = 'dark'; render(); };
+    document.getElementById('btnToggleInspector').onclick = () => { state.inspectorOpen = !state.inspectorOpen; render(); };
+    document.getElementById('btnSettings').onclick = () => openSettingsModal();
+    document.getElementById('btnCmdPalette').onclick = () => openCommandPalette();
+
+    const viewPop = document.getElementById('viewMenuPopover');
+    document.getElementById('btnViewMenu').onclick = (e) => { e.stopPropagation(); viewPop.classList.toggle('hidden'); };
+    window.addEventListener('mousedown', (e) => { if (!document.getElementById('viewMenuWrap').contains(e.target)) viewPop.classList.add('hidden'); });
+
+    document.getElementById('fileInputThumb').onchange = (e) => {
+      const f = e.target.files?.[0];
+      const tid = e.target.dataset.targetId || state.selectedId;
+      if (f && tid) applyImageFileToCard(tid, f);
+      e.target.value = '';
+    };
+    document.getElementById('fileInputC4d').onchange = (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length) simulateC4dImport(files[0].name);
+      e.target.value = '';
+    };
+
+    const canvas = document.getElementById('galleryCanvas');
+    canvas.ondragover = (e) => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); };
+    canvas.ondrop = (e) => {
+      e.preventDefault();
+      const c4d = Array.from(e.dataTransfer.files || []).find(f => f.name.toLowerCase().endsWith('.c4d'));
+      if (c4d) simulateC4dImport(c4d.name);
+    };
+
+    window.addEventListener('paste', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const img = Array.from(e.clipboardData?.items || []).find(i => i.type.startsWith('image/'));
+      if (img && state.selectedId) applyImageFileToCard(state.selectedId, img.getAsFile());
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCommandPalette(); return; }
+      if (e.key === 'Escape') {
+        ['quickLookModal','cmdModal','settingsModal','viewMenuPopover'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        return;
+      }
+      if (typing) return;
+      if (e.key === 'Delete' && state.selectedId) { e.preventDefault(); deleteFileById(state.selectedId); }
+      else if (e.key === ' ' && state.selectedId) { e.preventDefault(); openQuickLook(state.selectedId); }
+      else if (e.key.toLowerCase() === 'i') { state.inspectorOpen = !state.inspectorOpen; render(); }
+    });
+
+    render();
+  </script>
+</body>
+</html>

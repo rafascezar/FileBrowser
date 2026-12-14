@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FileBrowser — 3 UI Design Concepts</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .mono-num { font-variant-numeric: tabular-nums; }
+    .swiss-grid-bg {
+      background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .atelier-shadow {
+      box-shadow: 0 2px 10px rgba(20, 18, 14, 0.06), 0 1px 2px rgba(20, 18, 14, 0.05);
+    }
+    .atelier-shadow-hover:hover {
+      box-shadow: 0 10px 26px rgba(20, 18, 14, 0.11), 0 2px 6px rgba(20, 18, 14, 0.06);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-widest text-[var(--muted-foreground)]">
+          FileBrowser · Visual Direction Exploration
+        </div>
+        <h1 class="text-xl font-semibold tracking-tight text-[var(--foreground)] mt-1">
+          3 Interactive UI Design Concepts
+        </h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1 max-w-2xl">
+          Click any concept below to test its live layout, card framing, inspector style, category filters, zoom slider, and <strong>Thumbnail Only</strong> mode. You can pick one as-is or mix elements across concepts.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnThumbOnly" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90 transition">
+          Thumbnail Only: <span id="thumbOnlyState" class="font-semibold">OFF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Concept Selector Tabs -->
+    <div id="conceptTabs" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <button data-concept="obsidian" class="concept-tab text-left p-3.5 rounded-xl border transition-all bg-[var(--card)]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-mono font-semibold text-[var(--muted-foreground)]">01</span>
+          <div class="flex items-center gap-1">
+            <span class="w-3 h-3 rounded-full border border-white/15" style="background:#0c0c0e"></span>
+            <span class="w-3 h-3 rounded-full border border-white/15" style="background:#16161a"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#3b82f6"></span>
+          </div>
+        </div>
+        <div class="text-sm font-semibold text-[var(--foreground)] mt-1.5">Obsidian Gallery</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">
+          Color-accurate neutral charcoal (zero blue cast for HDRI judging), slim rail, floating bottom dock, and slide-over inspector.
+        </div>
+      </button>
+
+      <button data-concept="swiss" class="concept-tab text-left p-3.5 rounded-xl border transition-all bg-[var(--card)]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-mono font-semibold text-[var(--muted-foreground)]">02</span>
+          <div class="flex items-center gap-1">
+            <span class="w-3 h-3 rounded-full border border-white/15" style="background:#151513"></span>
+            <span class="w-3 h-3 rounded-full border border-white/15" style="background:#242420"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#ff5c28"></span>
+          </div>
+        </div>
+        <div class="text-sm font-semibold text-[var(--foreground)] mt-1.5">Swiss Studio</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">
+          Instrument-grade graphite &amp; signal orange, 1px architectural hairlines, tabular monospace specs, and contact-sheet cards.
+        </div>
+      </button>
+
+      <button data-concept="atelier" class="concept-tab text-left p-3.5 rounded-xl border transition-all bg-[var(--card)]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-mono font-semibold text-[var(--muted-foreground)]">03</span>
+          <div class="flex items-center gap-1">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#f3f2ee"></span>
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#ffffff"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#18181b"></span>
+          </div>
+        </div>
+        <div class="text-sm font-semibold text-[var(--foreground)] mt-1.5">Atelier Lightbox</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">
+          Warm gallery light-table where moody Redshift renders pop off soft alabaster surfaces, floating pills, and tactile cards.
+        </div>
+      </button>
+    </div>
+
+    <!-- Live Interactive Desktop App Frame -->
+    <div id="appStage" class="rounded-2xl overflow-hidden border border-[var(--border)] shadow-xl">
+      <!-- Populated dynamically by JS -->
+    </div>
+
+    <!-- Design Breakdown Panel -->
+    <div id="designBreakdown" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <!-- Populated dynamically by JS -->
+    </div>
+
+  </div>
+
+  <script>
+    // 6 procedural 3D / Cinema 4D / Redshift art-directed SVG thumbnails
+    const THUMBS = {
+      softbox: `
+        <svg viewBox="0 0 400 300" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="sb-bg" cx="50%" cy="42%" r="68%">
+              <stop offset="0%" stop-color="#2c2d35"/>
+              <stop offset="65%" stop-color="#111216"/>
+              <stop offset="100%" stop-color="#070709"/>
+            </radialGradient>
+            <radialGradient id="sb-sphere" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="18%" stop-color="#d4d8e2"/>
+              <stop offset="48%" stop-color="#585d6b"/>
+              <stop offset="78%" stop-color="#1c1e24"/>
+              <stop offset="100%" stop-color="#3c475c"/>
+            </radialGradient>
+            <linearGradient id="sb-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff4db" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.35"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#sb-bg)"/>
+          <ellipse cx="200" cy="238" rx="95" ry="18" fill="#000" opacity="0.55"/>
+          <!-- Overhead Softbox glow -->
+          <polygon points="110,22 290,22 265,44 135,44" fill="#fff7e6" opacity="0.88"/>
+          <polygon points="135,44 265,44 295,120 105,120" fill="url(#sb-rim)" opacity="0.09"/>
+          <!-- Chrome Hero Sphere -->
+          <circle cx="200" cy="158" r="68" fill="url(#sb-sphere)"/>
+          <ellipse cx="180" cy="118" rx="22" ry="9" transform="rotate(-18 180 118)" fill="#fff" opacity="0.82"/>
+          <path d="M 142 184 A 64 64 0 0 0 256 184" fill="none" stroke="#93c5fd" stroke-width="2" opacity="0.35"/>
+        </svg>`,
+      mograph: `
+        <svg viewBox="0 0 400 300" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="mg-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#130f1e"/>
+              <stop offset="100%" stop-color="#09090d"/>
+            </linearGradient>
+            <radialGradient id="mg-ball1" cx="32%" cy="28%" r="70%">
+              <stop offset="0%" stop-color="#f9a8d4"/>
+              <stop offset="45%" stop-color="#8b5cf6"/>
+              <stop offset="100%" stop-color="#1e1b4b"/>
+            </radialGradient>
+            <radialGradient id="mg-ball2" cx="30%" cy="28%" r="70%">
+              <stop offset="0%" stop-color="#67e8f9"/>
+              <stop offset="50%" stop-color="#2563eb"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </radialGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#mg-bg)"/>
+          <g opacity="0.22" stroke="#a78bfa" stroke-width="1">
+            <line x1="60" y1="240" x2="340" y2="240"/>
+            <line x1="90" y1="260" x2="310" y2="260"/>
+          </g>
+          <circle cx="132" cy="168" r="34" fill="url(#mg-ball2)"/>
+          <circle cx="176" cy="134" r="44" fill="url(#mg-ball1)"/>
+          <circle cx="228" cy="158" r="52" fill="url(#mg-ball2)"/>
+          <circle cx="278" cy="120" r="32" fill="url(#mg-ball1)"/>
+          <circle cx="204" cy="196" r="28" fill="url(#mg-ball1)"/>
+          <circle cx="148" cy="112" r="20" fill="url(#mg-ball2)"/>
+          <circle cx="268" cy="194" r="22" fill="url(#mg-ball1)" opacity="0.9"/>
+        </svg>`,
+      arch: `
+        <svg viewBox="0 0 400 300" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ar-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#262421"/>
+              <stop offset="100%" stop-color="#141311"/>
+            </linearGradient>
+            <linearGradient id="ar-stone" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#d6cfc4"/>
+              <stop offset="55%" stop-color="#8c8478"/>
+              <stop offset="100%" stop-color="#48433c"/>
+            </linearGradient>
+            <linearGradient id="ar-sun" x1="0" y1="0" x2="1" y2="0.8">
+              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#ar-sky)"/>
+          <rect x="0" y="220" width="400" height="80" fill="#1d1b18"/>
+          <path d="M 105 225 L 105 95 C 105 42 295 42 295 95 L 295 225 L 252 225 L 252 118 C 252 84 148 84 148 118 L 148 225 Z" fill="url(#ar-stone)"/>
+          <path d="M 148 118 C 148 84 252 84 252 118 L 252 225 L 148 225 Z" fill="#100f0e"/>
+          <polygon points="148,150 252,195 252,225 148,225" fill="url(#ar-sun)"/>
+          <polygon points="105,225 295,225 355,265 155,265" fill="#000" opacity="0.4"/>
+        </svg>`,
+      caustic: `
+        <svg viewBox="0 0 400 300" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="ca-bg" cx="55%" cy="50%" r="65%">
+              <stop offset="0%" stop-color="#19252d"/>
+              <stop offset="100%" stop-color="#070a0d"/>
+            </radialGradient>
+            <linearGradient id="ca-prism" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.9"/>
+              <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#f472b6" stop-opacity="0.5"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#ca-bg)"/>
+          <!-- Caustic spectrum floor -->
+          <polygon points="210,195 360,230 330,255 180,215" fill="#38bdf8" opacity="0.22"/>
+          <polygon points="225,205 350,242 325,260 195,222" fill="#f472b6" opacity="0.2"/>
+          <polygon points="200,56 286,204 114,204" fill="url(#ca-prism)" stroke="#bae6fd" stroke-width="1.5" stroke-opacity="0.7"/>
+          <polygon points="200,56 236,204 114,204" fill="#ffffff" opacity="0.14"/>
+          <line x1="200" y1="56" x2="236" y2="204" stroke="#fff" stroke-opacity="0.45" stroke-width="1"/>
+        </svg>`,
+      mech: `
+        <svg viewBox="0 0 400 300" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="mc-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#202226"/>
+              <stop offset="100%" stop-color="#121316"/>
+            </linearGradient>
+            <linearGradient id="mc-metal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#9ca3af"/>
+              <stop offset="48%" stop-color="#4b5563"/>
+              <stop offset="100%" stop-color="#1f2937"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#mc-bg)"/>
+          <rect x="92" y="108" width="216" height="84" rx="14" fill="url(#mc-metal)" stroke="#d1d5db" stroke-opacity="0.25"/>
+          <circle cx="145" cy="150" r="30" fill="#111318" stroke="#9ca3af" stroke-width="4"/>
+          <circle cx="145" cy="150" r="14" fill="#ff5c28"/>
+          <circle cx="255" cy="150" r="24" fill="#111318" stroke="#6b7280" stroke-width="3"/>
+          <rect x="188" y="132" width="32" height="36" rx="4" fill="#181b21" stroke="#9ca3af" stroke-opacity="0.35"/>
+          <line x1="92" y1="126" x2="308" y2="126" stroke="#fff" stroke-opacity="0.14"/>
+        </svg>`,
+      amber: `
+        <svg viewBox="0 0 400 300" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="am-bg" cx="50%" cy="62%" r="60%">
+              <stop offset="0%" stop-color="#7c2d12"/>
+              <stop offset="45%" stop-color="#29120a"/>
+              <stop offset="100%" stop-color="#090707"/>
+            </radialGradient>
+            <radialGradient id="am-orb" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="35%" stop-color="#f97316"/>
+              <stop offset="85%" stop-color="#431407"/>
+              <stop offset="100%" stop-color="#1c0a04"/>
+            </radialGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#am-bg)"/>
+          <ellipse cx="200" cy="232" rx="135" ry="26" fill="#fb923c" opacity="0.2"/>
+          <rect x="166" y="88" width="68" height="136" rx="34" fill="url(#am-orb)" stroke="#fed7aa" stroke-opacity="0.45"/>
+          <ellipse cx="200" cy="112" rx="22" ry="7" fill="#fffbeb" opacity="0.5"/>
+        </svg>`
+    };
+
+    const FILES = [
+      {
+        id: 'f1',
+        title: 'Softbox_Chrome_Hero',
+        filename: 'Softbox_Chrome_Hero.c4d',
+        type: 'light_setup',
+        typeLabel: 'Light Setup',
+        renderer: 'Redshift',
+        size: '25.7 MB',
+        texCount: 2,
+        polys: '14.2K',
+        objects: 18,
+        frames: '0–120',
+        saved: '25.7 MB',
+        tags: ['studio', 'hdri', 'product'],
+        thumb: THUMBS.softbox,
+        pool: ['GSG_PRO_STUDIOS_METAL_004.exr', 'softbox_grad.png']
+      },
+      {
+        id: 'f2',
+        title: 'Iridescent_Cloner_Field',
+        filename: 'Iridescent_Cloner_Field.c4d',
+        type: 'mograph',
+        typeLabel: 'MoGraph',
+        renderer: 'Redshift',
+        size: '8.4 MB',
+        texCount: 1,
+        polys: '62.8K',
+        objects: 24,
+        frames: '0–240',
+        saved: '12.1 MB',
+        tags: ['cloner', 'fields', 'abstract'],
+        thumb: THUMBS.mograph,
+        pool: ['thinfilm_lut.cube']
+      },
+      {
+        id: 'f3',
+        title: 'Brutalist_Concrete_Arch',
+        filename: 'Brutalist_Concrete_Arch.c4d',
+        type: 'model',
+        typeLabel: 'Model',
+        renderer: 'Redshift',
+        size: '41.2 MB',
+        texCount: 4,
+        polys: '128.4K',
+        objects: 9,
+        frames: '0–90',
+        saved: '18.0 MB',
+        tags: ['architecture', 'concrete', 'kitbash'],
+        thumb: THUMBS.arch,
+        pool: ['concrete_diff_4k.exr', 'concrete_rough_4k.png', 'concrete_disp_4k.exr', 'warm_sun.hdr']
+      },
+      {
+        id: 'f4',
+        title: 'Caustic_Glass_Prism_Rig',
+        filename: 'Caustic_Glass_Prism_Rig.c4d',
+        type: 'light_setup',
+        typeLabel: 'Light Setup',
+        renderer: 'Redshift',
+        size: '16.9 MB',
+        texCount: 1,
+        polys: '6.4K',
+        objects: 11,
+        frames: '0–90',
+        saved: '16.9 MB',
+        tags: ['caustics', 'glass', 'dispersion'],
+        thumb: THUMBS.caustic,
+        pool: ['studio_dark_rim.hdr']
+      },
+      {
+        id: 'f5',
+        title: 'Anodized_Mech_Joint_04',
+        filename: 'Anodized_Mech_Joint_04.c4d',
+        type: 'model',
+        typeLabel: 'Model',
+        renderer: 'Standard',
+        size: '19.3 MB',
+        texCount: 3,
+        polys: '94.1K',
+        objects: 32,
+        frames: '0–60',
+        saved: '6.2 MB',
+        tags: ['hardsurface', 'kitbash', 'metal'],
+        thumb: THUMBS.mech,
+        pool: ['anodized_bump.png', 'edge_wear_mask.png', 'brushed_aniso.png']
+      },
+      {
+        id: 'f6',
+        title: 'Volumetric_Amber_Stage',
+        filename: 'Volumetric_Amber_Stage.c4d',
+        type: 'light_setup',
+        typeLabel: 'Light Setup',
+        renderer: 'Redshift',
+        size: '31.5 MB',
+        texCount: 2,
+        polys: '3.2K',
+        objects: 14,
+        frames: '1000–1150',
+        saved: '31.5 MB',
+        tags: ['volumetric', 'moody', 'rim'],
+        thumb: THUMBS.amber,
+        pool: ['warm_cyc_hdri.exr', 'gobo_slats.png']
+      }
+    ];
+
+    const CONCEPTS = {
+      obsidian: {
+        name: 'Obsidian Gallery',
+        tagline: 'Zero-glare, color-accurate darkroom with floating dock',
+        cards: [
+          {
+            title: 'Color-Accurate Neutrality',
+            body: 'Pure neutral charcoal (#0c0c0e / #121215) with zero blue tint so Redshift lighting setups and HDRI color temperatures read accurately.'
+          },
+          {
+            title: 'Floating Bottom Pill Dock',
+            body: 'Moves Zoom, Thumbs-Only toggle, and C4D Bridge status to a sleek floating pill at the bottom, keeping the top bar ultra-clean and maximizing vertical canvas.'
+          },
+          {
+            title: 'On-Demand Inspector Drawer',
+            body: 'The right inspector slides in only when a file is selected — when browsing your wall of thumbnails, you get nearly full-width visual real estate.'
+          }
+        ]
+      },
+      swiss: {
+        name: 'Swiss Studio',
+        tagline: 'Instrument-grade graphite, 1px hairlines & monospace telemetry',
+        cards: [
+          {
+            title: 'Hardware / Camera Instrument Feel',
+            body: 'Inspired by Dieter Rams, Teenage Engineering, and Houdini: warm dark graphite (#151513), razor-sharp 1px structural dividers, and signal orange (#ff5c28) live indicators.'
+          },
+          {
+            title: 'Contact-Sheet Metadata',
+            body: 'Tabular monospace specs (poly count, texture count, MB, pool dedup savings) read like a film contact sheet — collapsing cleanly to zero-chrome frames in Thumbnail Only mode.'
+          },
+          {
+            title: 'Always-Visible Telemetry Strip',
+            body: 'Top strip shows live C4D 2025 Bridge heartbeat, shared _pool/ storage saved, and instant filter chips without hiding tools inside nested menus.'
+          }
+        ]
+      },
+      atelier: {
+        name: 'Atelier Lightbox',
+        tagline: 'Warm alabaster gallery wall where moody 3D renders pop',
+        cards: [
+          {
+            title: 'White-Cube Gallery Contrast',
+            body: 'Warm architectural stone/paper (#f3f2ee) makes dark, moody Redshift renders, volumetric stages, and studio chrome reflections leap off the screen with dramatic contrast.'
+          },
+          {
+            title: 'Tactile Floating Cards & Glass Pills',
+            body: 'Crisp white frames with subtle physical elevation shadows and rounded pill filters feel calm, inviting, and effortless during daytime sessions.'
+          },
+          {
+            title: 'Zero Visual Fatigue',
+            body: 'Great if you spend 10 hours in dark Cinema 4D viewports and want your file library to feel like a bright physical light-table (optional Dark toggle still easy to pair).'
+          }
+        ]
+      }
+    };
+
+    const state = {
+      concept: 'obsidian',
+      filter: 'all',
+      selectedId: 'f1',
+      thumbOnly: false,
+      cols: 3,
+      inspectorOpen: true
+    };
+
+    function getFilteredFiles() {
+      if (state.filter === 'all') return FILES;
+      return FILES.filter(f => f.type === state.filter);
+    }
+
+    function renderObsidian() {
+      const files = getFilteredFiles();
+      const sel = FILES.find(f => f.id === state.selectedId) || files[0];
+      const gridCols = state.cols === 2 ? 'grid-cols-2' : state.cols === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3';
+
+      return `
+        <div class="flex flex-col min-h-[540px]" style="background:#0c0c0e; color:#ececef;">
+          <!-- Minimal Top Bar -->
+          <div class="h-11 px-4 flex items-center justify-between gap-3 border-b" style="background:#0f0f12; border-color:#1e1e24;">
+            <div class="flex items-center gap-2.5">
+              <div class="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold" style="background:#3b82f6; color:#fff;">FB</div>
+              <span class="text-xs font-semibold tracking-tight">FileBrowser</span>
+              <span class="text-xs px-2 py-0.5 rounded-full" style="background:#18181d; color:#8b8b96;">${files.length} files</span>
+            </div>
+            <div class="flex-1 max-w-xs">
+              <div class="h-7 px-3 rounded-full flex items-center justify-between text-xs border" style="background:#141418; border-color:#23232a; color:#71717a;">
+                <span>Search files, tags, notes...</span>
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded" style="background:#1f1f26; color:#a1a1aa;">⌘K</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleInspector()" class="px-2.5 py-1 rounded-md text-xs border transition" style="background:${state.inspectorOpen ? '#1c2434' : '#151519'}; border-color:${state.inspectorOpen ? '#3b82f6' : '#24242c'}; color:${state.inspectorOpen ? '#93c5fd' : '#a1a1aa'};">
+                Inspector
+              </button>
+              <button class="px-2.5 py-1 rounded-md text-xs font-medium" style="background:#3b82f6; color:#fff;">+ Import</button>
+            </div>
+          </div>
+
+          <div class="flex flex-1 min-h-0 relative">
+            <!-- Quiet Slim Sidebar -->
+            <div class="w-44 shrink-0 p-2.5 border-r hidden sm:flex flex-col justify-between" style="background:#0e0e11; border-color:#1c1c22;">
+              <div class="space-y-4">
+                <div class="space-y-0.5">
+                  ${['all:All Files', 'model:Models / Kitbash', 'light_setup:Light Setups', 'mograph:MoGraph'].map(item => {
+                    const [k, lbl] = item.split(':');
+                    const act = state.filter === k;
+                    return `<button onclick="setFilter('${k}')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between transition" style="background:${act ? '#1b1d24' : 'transparent'}; color:${act ? '#f4f4f6' : '#8b8b96'}; font-weight:${act ? '600' : '400'};">
+                      <span>${lbl}</span>
+                      <span class="text-[11px]" style="color:#5c5c66;">${k === 'all' ? FILES.length : FILES.filter(f => f.type === k).length}</span>
+                    </button>`;
+                  }).join('')}
+                </div>
+                <div>
+                  <div class="px-2.5 text-[10px] uppercase tracking-wider font-semibold mb-1.5" style="color:#52525b;">Collections</div>
+                  <div class="space-y-0.5 text-xs" style="color:#8b8b96;">
+                    <div class="px-2.5 py-1 rounded-md flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Client Hero Rigs</div>
+                    <div class="px-2.5 py-1 rounded-md flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Sci-Fi Kitbash</div>
+                  </div>
+                </div>
+              </div>
+              <div class="px-2.5 py-2 rounded-lg text-[11px] flex items-center gap-2 border" style="background:#131317; border-color:#1f1f26; color:#9ca3af;">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>C4D 2025 Live</span>
+              </div>
+            </div>
+
+            <!-- Pure Gallery Grid -->
+            <div class="flex-1 p-4 pb-16 overflow-y-auto">
+              <div class="grid ${gridCols} gap-3">
+                ${files.map(f => {
+                  const isSel = sel && sel.id === f.id;
+                  return `
+                    <div onclick="selectFile('${f.id}')" class="cursor-pointer rounded-xl overflow-hidden transition-all"
+                      style="background:${state.thumbOnly ? 'transparent' : '#131317'}; border:1.5px solid ${isSel ? '#3b82f6' : (state.thumbOnly ? 'transparent' : '#1e1e24')};">
+                      <div class="aspect-[4/3] w-full overflow-hidden">${f.thumb}</div>
+                      ${state.thumbOnly ? '' : `
+                        <div class="px-2.5 py-2 flex items-center justify-between gap-2">
+                          <span class="text-xs font-medium truncate" style="color:#e4e4e7;">${f.title}</span>
+                          <span class="text-[11px] shrink-0 mono-num" style="color:#71717a;">${f.size}</span>
+                        </div>
+                      `}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Floating Bottom Dock (Signature Obsidian UX) -->
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 rounded-full border flex items-center gap-3 shadow-2xl text-xs"
+              style="background:rgba(20,20,24,0.92); border-color:#2a2a33; backdrop-filter:blur(10px);">
+              <button onclick="toggleThumbOnly()" class="px-2 py-0.5 rounded-full text-xs transition" style="background:${state.thumbOnly ? '#3b82f6' : '#1e1e26'}; color:${state.thumbOnly ? '#fff' : '#d4d4d8'};">
+                ${state.thumbOnly ? 'Thumbs Only ✓' : 'Thumbs Only'}
+              </button>
+              <span style="color:#3f3f46;">|</span>
+              <div class="flex items-center gap-1.5 text-xs" style="color:#a1a1aa;">
+                <span>Size</span>
+                <input type="range" min="2" max="4" value="${state.cols}" oninput="setCols(this.value)" class="w-16 accent-blue-500 cursor-pointer" />
+              </div>
+              <span style="color:#3f3f46;">|</span>
+              <span class="text-[11px] mono-num" style="color:#71717a;">Pool saved: <strong style="color:#34d399;">110 MB</strong></span>
+            </div>
+
+            <!-- Slide-over Inspector -->
+            ${state.inspectorOpen && sel ? `
+              <div class="w-64 shrink-0 p-3.5 border-l hidden md:flex flex-col gap-3" style="background:#101014; border-color:#1e1e24;">
+                <div class="aspect-[4/3] rounded-lg overflow-hidden border" style="border-color:#26262e;">${sel.thumb}</div>
+                <div>
+                  <div class="text-xs font-semibold truncate">${sel.title}</div>
+                  <div class="text-[11px] mt-0.5" style="color:#71717a;">${sel.typeLabel} · ${sel.renderer} · ${sel.size}</div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button class="py-1.5 rounded-lg text-xs font-medium" style="background:#3b82f6; color:#fff;">Open in C4D</button>
+                  <button class="py-1.5 rounded-lg text-xs font-medium border" style="background:#18181e; border-color:#27272f; color:#d4d4d8;">Export</button>
+                </div>
+                <div class="flex flex-wrap gap-1">
+                  ${sel.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[11px]" style="background:#1a1a22; color:#a1a1aa;">#${t}</span>`).join('')}
+                </div>
+                <div class="pt-2 border-t space-y-1 text-[11px]" style="border-color:#1e1e24; color:#8b8b96;">
+                  <div class="font-semibold uppercase tracking-wider text-[10px]" style="color:#52525b;">Shared _pool (${sel.pool.length})</div>
+                  ${sel.pool.map(p => `<div class="truncate font-mono text-[11px]" style="color:#d4d4d8;">• ${p}</div>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSwiss() {
+      const files = getFilteredFiles();
+      const sel = FILES.find(f => f.id === state.selectedId) || files[0];
+      const gridCols = state.cols === 2 ? 'grid-cols-2' : state.cols === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3';
+
+      return `
+        <div class="flex flex-col min-h-[540px]" style="background:#151513; color:#edece6;">
+          <!-- Telemetry Header Strip -->
+          <div class="px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 border-b text-xs" style="background:#1b1b18; border-color:#2c2c27;">
+            <div class="flex items-center gap-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-xs" style="background:#ff5c28;"></span>
+                <span class="font-mono font-bold tracking-wider uppercase text-xs">FILEBROWSER // C4D</span>
+              </div>
+              <div class="hidden sm:flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded-xs border" style="background:#141412; border-color:#2c2c27; color:#a8a69d;">
+                <span class="w-1.5 h-1.5 rounded-full" style="background:#22c55e;"></span>
+                BRIDGE 2025.3.3
+              </div>
+              <div class="hidden lg:block font-mono text-[11px] mono-num" style="color:#8f8d84;">
+                POOL: <span style="color:#edece6;">13 FILES</span> · SAVED <span style="color:#ff5c28;">110.4 MB</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <div class="flex items-center border rounded-xs overflow-hidden" style="border-color:#30302a;">
+                ${['all:ALL', 'model:MOD', 'light_setup:LGT', 'mograph:MOG'].map(it => {
+                  const [k, lbl] = it.split(':');
+                  const act = state.filter === k;
+                  return `<button onclick="setFilter('${k}')" class="px-2 py-1 font-mono text-[11px] transition" style="background:${act ? '#ff5c28' : '#151513'}; color:${act ? '#111' : '#a8a69d'}; font-weight:${act ? '700' : '500'};">${lbl}</button>`;
+                }).join('')}
+              </div>
+              <button onclick="toggleThumbOnly()" class="px-2.5 py-1 font-mono text-[11px] border rounded-xs" style="background:${state.thumbOnly ? '#edece6' : '#151513'}; border-color:#30302a; color:${state.thumbOnly ? '#151513' : '#d6d4cc'};">
+                ${state.thumbOnly ? 'VIEW:RAW' : 'VIEW:SPEC'}
+              </button>
+              <input type="range" min="2" max="4" value="${state.cols}" oninput="setCols(this.value)" class="w-14 accent-orange-500 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- 3-Pane Precision Bench -->
+          <div class="flex flex-1 min-h-0">
+            <!-- Left Index Rail -->
+            <div class="w-44 shrink-0 border-r p-3 hidden sm:flex flex-col justify-between" style="background:#181815; border-color:#2c2c27;">
+              <div class="space-y-4">
+                <div>
+                  <div class="font-mono text-[10px] tracking-widest uppercase mb-2" style="color:#78766d;">INDEX</div>
+                  <div class="space-y-1 font-mono text-xs">
+                    <div class="flex justify-between py-0.5" style="color:#edece6;"><span>01 ALL FILES</span><span>06</span></div>
+                    <div class="flex justify-between py-0.5" style="color:#8f8d84;"><span>02 MISSING</span><span>00</span></div>
+                    <div class="flex justify-between py-0.5" style="color:#8f8d84;"><span>03 PENDING</span><span>00</span></div>
+                  </div>
+                </div>
+                <div class="pt-3 border-t" style="border-color:#2c2c27;">
+                  <div class="font-mono text-[10px] tracking-widest uppercase mb-2" style="color:#78766d;">TAGS</div>
+                  <div class="flex flex-wrap gap-1 font-mono text-[11px]">
+                    ${['studio', 'hdri', 'kitbash', 'cloner', 'rim'].map(t =>
+                      `<span class="px-1.5 py-0.5 border" style="background:#141412; border-color:#2d2d28; color:#b5b3aa;">${t}</span>`
+                    ).join('')}
+                  </div>
+                </div>
+              </div>
+              <button class="w-full py-1.5 font-mono text-xs font-bold uppercase tracking-wider" style="background:#ff5c28; color:#111;">+ IMPORT .C4D</button>
+            </div>
+
+            <!-- Contact-Sheet Grid -->
+            <div class="flex-1 p-3.5 swiss-grid-bg overflow-y-auto">
+              <div class="grid ${gridCols} gap-2.5">
+                ${files.map((f, idx) => {
+                  const isSel = sel && sel.id === f.id;
+                  return `
+                    <div onclick="selectFile('${f.id}')" class="cursor-pointer transition-all"
+                      style="background:${state.thumbOnly ? 'transparent' : '#1b1b18'}; border:1px solid ${isSel ? '#ff5c28' : (state.thumbOnly ? 'transparent' : '#2d2d27')};">
+                      <div class="aspect-[4/3] w-full overflow-hidden relative">
+                        ${f.thumb}
+                        ${state.thumbOnly ? '' : `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 font-mono text-[10px]" style="background:rgba(15,15,13,0.82); color:#edece6;">0${idx+1}</span>`}
+                      </div>
+                      ${state.thumbOnly ? '' : `
+                        <div class="p-2 border-t space-y-1" style="border-color:#2a2a25;">
+                          <div class="font-mono text-xs font-semibold truncate" style="color:#edece6;">${f.title}</div>
+                          <div class="flex items-center justify-between font-mono text-[10px] mono-num" style="color:#8f8d84;">
+                            <span>${f.typeLabel.toUpperCase()}</span>
+                            <span>${f.texCount} TEX · ${f.size}</span>
+                          </div>
+                        </div>
+                      `}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Right Technical Sheet -->
+            ${sel ? `
+              <div class="w-64 shrink-0 border-l p-3.5 hidden md:flex flex-col gap-3" style="background:#181815; border-color:#2c2c27;">
+                <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest" style="color:#8f8d84;">
+                  <span>FILE SPEC</span>
+                  <span style="color:#ff5c28;">● POOLED</span>
+                </div>
+                <div class="aspect-[4/3] border overflow-hidden" style="border-color:#2e2e29;">${sel.thumb}</div>
+                <div class="font-mono text-xs font-bold truncate">${sel.filename}</div>
+                <div class="grid grid-cols-2 border-t border-l font-mono text-[11px] mono-num" style="border-color:#2c2c27;">
+                  <div class="p-2 border-r border-b" style="border-color:#2c2c27;"><div class="text-[10px]" style="color:#78766d;">ENGINE</div><div>${sel.renderer}</div></div>
+                  <div class="p-2 border-r border-b" style="border-color:#2c2c27;"><div class="text-[10px]" style="color:#78766d;">POLYS</div><div>${sel.polys}</div></div>
+                  <div class="p-2 border-r border-b" style="border-color:#2c2c27;"><div class="text-[10px]" style="color:#78766d;">FRAMES</div><div>${sel.frames}</div></div>
+                  <div class="p-2 border-r border-b" style="border-color:#2c2c27;"><div class="text-[10px]" style="color:#78766d;">SIZE</div><div>${sel.size}</div></div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 font-mono text-xs">
+                  <button class="py-1.5 font-bold" style="background:#ff5c28; color:#111;">OPEN C4D</button>
+                  <button class="py-1.5 border" style="background:#141412; border-color:#34342e; color:#edece6;">EXPORT</button>
+                </div>
+                <div class="text-[11px] font-mono space-y-1 pt-1" style="color:#a8a69d;">
+                  <div class="text-[10px] uppercase" style="color:#78766d;">POOL REFS</div>
+                  ${sel.pool.map(p => `<div class="truncate">→ ${p}</div>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAtelier() {
+      const files = getFilteredFiles();
+      const sel = FILES.find(f => f.id === state.selectedId) || files[0];
+      const gridCols = state.cols === 2 ? 'grid-cols-2' : state.cols === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3';
+
+      return `
+        <div class="flex flex-col min-h-[540px]" style="background:#f3f2ee; color:#1c1b18;">
+          <!-- Lightbox Floating Pill Header -->
+          <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-b" style="background:rgba(250,249,246,0.88); border-color:#e5e2da;">
+            <div class="flex items-center gap-2.5">
+              <div class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold" style="background:#18181b; color:#fff;">F</div>
+              <span class="text-sm font-semibold tracking-tight">FileBrowser</span>
+              <span class="text-xs px-2 py-0.5 rounded-full flex items-center gap-1.5" style="background:#e9f7ef; color:#166534;">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>C4D Live
+              </span>
+            </div>
+
+            <!-- Centered Pill Filter -->
+            <div class="flex items-center gap-1 p-1 rounded-full border" style="background:#eae8e2; border-color:#dedbd3;">
+              ${['all:All', 'model:Models', 'light_setup:Lights', 'mograph:MoGraph'].map(it => {
+                const [k, lbl] = it.split(':');
+                const act = state.filter === k;
+                return `<button onclick="setFilter('${k}')" class="px-3 py-1 rounded-full text-xs font-medium transition" style="background:${act ? '#ffffff' : 'transparent'}; color:${act ? '#18181b' : '#6b685f'}; box-shadow:${act ? '0 1px 3px rgba(0,0,0,0.08)' : 'none'};">${lbl}</button>`;
+              }).join('')}
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="toggleThumbOnly()" class="px-3 py-1.5 rounded-full text-xs font-medium border transition" style="background:${state.thumbOnly ? '#18181b' : '#ffffff'}; border-color:#dcd9d0; color:${state.thumbOnly ? '#fff' : '#3f3d37'};">
+                ${state.thumbOnly ? 'Thumbnail Only' : 'View Options'}
+              </button>
+              <input type="range" min="2" max="4" value="${state.cols}" oninput="setCols(this.value)" class="w-14 accent-zinc-900 cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="flex flex-1 min-h-0 p-3.5 gap-3.5">
+            <!-- Floating Translucent Sidebar -->
+            <div class="w-44 shrink-0 rounded-2xl p-3 border hidden sm:flex flex-col justify-between atelier-shadow" style="background:rgba(255,255,255,0.82); border-color:#e5e2da;">
+              <div class="space-y-4">
+                <div class="px-2.5 py-1.5 rounded-xl text-xs border" style="background:#f5f4f0; border-color:#e5e2da; color:#8a867c;">
+                  Search files...
+                </div>
+                <div class="space-y-1 text-xs">
+                  <div class="px-2 text-[10px] font-semibold uppercase tracking-wider mb-1" style="color:#9a958b;">Collections</div>
+                  <div class="px-2.5 py-1.5 rounded-lg font-medium flex justify-between" style="background:#f2f0ea; color:#1c1b18;"><span>All Files</span><span style="color:#8a867c;">6</span></div>
+                  <div class="px-2.5 py-1.5 rounded-lg flex justify-between" style="color:#57534e;"><span>Studio HDRIs</span><span style="color:#a8a29e;">3</span></div>
+                  <div class="px-2.5 py-1.5 rounded-lg flex justify-between" style="color:#57534e;"><span>Kitbash Pack</span><span style="color:#a8a29e;">2</span></div>
+                </div>
+              </div>
+              <button class="w-full py-2 rounded-xl text-xs font-medium" style="background:#18181b; color:#ffffff;">+ Import .c4d</button>
+            </div>
+
+            <!-- White-Cube Gallery Grid -->
+            <div class="flex-1 overflow-y-auto">
+              <div class="grid ${gridCols} gap-3.5">
+                ${files.map(f => {
+                  const isSel = sel && sel.id === f.id;
+                  return `
+                    <div onclick="selectFile('${f.id}')" class="cursor-pointer rounded-2xl overflow-hidden transition-all atelier-shadow atelier-shadow-hover"
+                      style="background:${state.thumbOnly ? 'transparent' : '#ffffff'}; border:2px solid ${isSel ? '#18181b' : (state.thumbOnly ? 'transparent' : '#e8e5dd')};">
+                      <div class="aspect-[4/3] w-full overflow-hidden">${f.thumb}</div>
+                      ${state.thumbOnly ? '' : `
+                        <div class="px-3 py-2.5 flex items-center justify-between gap-2">
+                          <div class="min-w-0">
+                            <div class="text-xs font-semibold truncate" style="color:#1c1b18;">${f.title}</div>
+                            <div class="text-[11px]" style="color:#8a867c;">${f.typeLabel} · ${f.size}</div>
+                          </div>
+                          <span class="text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0" style="background:#f3f2ee; color:#57534e;">${f.texCount} tex</span>
+                        </div>
+                      `}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Floating Card Inspector -->
+            ${sel ? `
+              <div class="w-64 shrink-0 rounded-2xl p-3.5 border hidden md:flex flex-col gap-3 atelier-shadow" style="background:#ffffff; border-color:#e5e2da;">
+                <div class="aspect-[4/3] rounded-xl overflow-hidden">${sel.thumb}</div>
+                <div>
+                  <div class="text-sm font-semibold truncate" style="color:#1c1b18;">${sel.title}</div>
+                  <div class="text-xs mt-0.5" style="color:#78716c;">${sel.renderer} · ${sel.polys} polys</div>
+                </div>
+                <div class="flex flex-wrap gap-1">
+                  ${sel.tags.map(t => `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium" style="background:#f3f2ee; color:#44403c;">${t}</span>`).join('')}
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button class="py-2 rounded-xl text-xs font-medium" style="background:#18181b; color:#fff;">Open in C4D</button>
+                  <button class="py-2 rounded-xl text-xs font-medium border" style="background:#faf9f6; border-color:#e5e2da; color:#292524;">Export</button>
+                </div>
+                <div class="pt-2 border-t text-[11px] space-y-1" style="border-color:#efede7; color:#78716c;">
+                  <div class="font-semibold text-[10px] uppercase tracking-wider" style="color:#a8a29e;">Shared Pool</div>
+                  ${sel.pool.map(p => `<div class="truncate" style="color:#44403c;">${p}</div>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      // Update tab highlight
+      document.querySelectorAll('.concept-tab').forEach(btn => {
+        const active = btn.dataset.concept === state.concept;
+        btn.style.borderColor = active ? 'var(--primary)' : 'var(--border)';
+        btn.style.boxShadow = active ? '0 0 0 1px var(--primary)' : 'none';
+      });
+
+      document.getElementById('thumbOnlyState').textContent = state.thumbOnly ? 'ON' : 'OFF';
+
+      const stage = document.getElementById('appStage');
+      if (state.concept === 'obsidian') stage.innerHTML = renderObsidian();
+      else if (state.concept === 'swiss') stage.innerHTML = renderSwiss();
+      else stage.innerHTML = renderAtelier();
+
+      const meta = CONCEPTS[state.concept];
+      document.getElementById('designBreakdown').innerHTML = meta.cards.map(c => `
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+          <div class="text-xs font-semibold text-[var(--foreground)]">${c.title}</div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed">${c.body}</p>
+        </div>
+      `).join('');
+    }
+
+    window.setFilter = (f) => { state.filter = f; render(); };
+    window.selectFile = (id) => { state.selectedId = id; state.inspectorOpen = true; render(); };
+    window.toggleThumbOnly = () => { state.thumbOnly = !state.thumbOnly; render(); };
+    window.toggleInspector = () => { state.inspectorOpen = !state.inspectorOpen; render(); };
+    window.setCols = (val) => { state.cols = Number(val); render(); };
+
+    document.querySelectorAll('.concept-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.concept = btn.dataset.concept;
+        render();
+      });
+    });
+
+    document.getElementById('btnThumbOnly').addEventListener('click', () => {
+      state.thumbOnly = !state.thumbOnly;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
