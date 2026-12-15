@@ -20,8 +20,8 @@ const SECTION_STORAGE = 'filebrowser.navigatorSections';
 
 /* ── Left: navigator ─────────────────────────────────────────── */
 
-export function Navigator({ items, summary, folders, filters, setFilters, extra, setExtra, libraryName, onCreateCollection }: {
-  items: LibraryItem[]; summary: LibrarySummary; folders: LibraryFolder[];
+export function Navigator({ open, items, summary, folders, filters, setFilters, extra, setExtra, libraryName, onCreateCollection }: {
+  open: boolean; items: LibraryItem[]; summary: LibrarySummary; folders: LibraryFolder[];
   filters: QueryFilters; setFilters: React.Dispatch<React.SetStateAction<QueryFilters>>;
   extra: Extra; setExtra: (e: Extra) => void; libraryName: string; onCreateCollection: (name: string) => void;
 }) {
@@ -91,7 +91,7 @@ export function Navigator({ items, summary, folders, filters, setFilters, extra,
   );
 
   return (
-    <aside className="ga-side ga-side-left gf-glass" aria-label="Library navigator">
+    <aside className="ga-side ga-side-left gf-glass" aria-label="Library navigator" data-open={open} inert={!open}>
       <div className="ga-side-head">
         <span className="gf-mark" />
         <div><b>{libraryName}</b><span>{countLabel(items)} · {formatBytes(items.reduce((n, i) => n + i.c4dSizeBytes, 0))}</span></div>
@@ -220,20 +220,24 @@ function usePalette(item: LibraryItem | null) {
 
 type Patch = Partial<Pick<LibraryItem, 'title' | 'assetType' | 'folderId' | 'tags' | 'notes'>>;
 
-export function Inspector({ item, picked, items, folders, tagPool, libraryName, tintOf, onUpdate, onOpen, onExport, onReveal, onDelete, onPaste, onPickImage, onDetails, onCopy, onTag }: {
+export function Inspector({ open, item, picked, items, folders, tagPool, libraryName, tintOf, onUpdate, onOpen, onExport, onReveal, onDelete, onPaste, onPickImage, onDetails, onCopy, onTag }: {
+  open: boolean;
   item: LibraryItem | null; picked: LibraryItem[]; items: LibraryItem[]; folders: LibraryFolder[]; tagPool: string[]; libraryName: string;
   tintOf: (i?: LibraryItem | null) => string;
   onUpdate: (id: string, patch: Patch) => void; onOpen: (ids: string[]) => void; onExport: (id: string) => void; onReveal: (id: string) => void;
   onDelete: (ids: string[]) => void; onPaste: (id: string) => void; onPickImage: (id: string) => void; onDetails: (id: string) => void;
   onCopy: (hex: string) => void; onTag: (tag: string) => void;
 }) {
-  if (picked.length > 1) return <MultiInspector items={picked} onOpen={onOpen} onDelete={onDelete} />;
-  if (!item) return <LibraryInspector items={items} libraryName={libraryName} tintOf={tintOf} />;
+  // One panel frame for every state, so its entrance plays when the panel opens, not on each new selection.
   return (
-    <SceneInspector key={item.id} item={item} folders={folders} tagPool={tagPool}
-      onUpdate={(p) => onUpdate(item.id, p)} onOpen={() => onOpen([item.id])} onExport={() => onExport(item.id)} onReveal={() => onReveal(item.id)}
-      onDelete={() => onDelete([item.id])} onPaste={() => onPaste(item.id)} onPickImage={() => onPickImage(item.id)}
-      onDetails={() => onDetails(item.id)} onCopy={onCopy} onTag={onTag} />
+    <aside className="ga-side ga-side-right gf-glass" aria-label="Inspector" data-open={open} inert={!open}>
+      {picked.length > 1 ? <MultiInspector items={picked} onOpen={onOpen} onDelete={onDelete} />
+        : !item ? <LibraryInspector items={items} libraryName={libraryName} tintOf={tintOf} />
+          : <SceneInspector key={item.id} item={item} folders={folders} tagPool={tagPool}
+            onUpdate={(p) => onUpdate(item.id, p)} onOpen={() => onOpen([item.id])} onExport={() => onExport(item.id)} onReveal={() => onReveal(item.id)}
+            onDelete={() => onDelete([item.id])} onPaste={() => onPaste(item.id)} onPickImage={() => onPickImage(item.id)}
+            onDetails={() => onDetails(item.id)} onCopy={onCopy} onTag={onTag} />}
+    </aside>
   );
 }
 
@@ -261,7 +265,7 @@ function SceneInspector({ item, folders, tagPool, onUpdate, onOpen, onExport, on
   const missing = item.missingAssets;
 
   return (
-    <aside className="ga-side ga-side-right gf-glass" aria-label="Inspector">
+    <>
       <div className="ga-side-scroll ga-insp">
         <figure className="ga-insp-media">
           <button className="ga-insp-img" onClick={onDetails} aria-label="Open details"><Img item={item} onLoad={(e) => {
@@ -366,7 +370,7 @@ function SceneInspector({ item, folders, tagPool, onUpdate, onOpen, onExport, on
           <Trash2 size={14} />{confirm ? 'Remove item?' : 'Delete'}
         </button>
       </div>
-    </aside>
+    </>
   );
 }
 
@@ -378,7 +382,7 @@ function MultiInspector({ items, onOpen, onDelete }: { items: LibraryItem[]; onO
   const byType = [...counts];
   const noun = items.every(isReferenceImage) ? 'images' : items.some(isReferenceImage) ? 'items' : 'scenes';
   return (
-    <aside className="ga-side ga-side-right gf-glass" aria-label="Inspector">
+    <>
       <div className="ga-side-scroll ga-insp">
         <div className="ga-stack">{items.slice(0, 4).map((i, n) => <span key={i.id} style={{ '--n': n } as React.CSSProperties}><Img item={i} /></span>)}</div>
         <div className="ga-insp-head center">
@@ -399,7 +403,7 @@ function MultiInspector({ items, onOpen, onDelete }: { items: LibraryItem[]; onO
           <Trash2 size={14} />{confirm ? `Delete ${items.length}?` : 'Delete all'}
         </button>
       </div>
-    </aside>
+    </>
   );
 }
 
@@ -409,7 +413,7 @@ function LibraryInspector({ items, libraryName, tintOf }: { items: LibraryItem[]
   const saved = items.reduce((n, i) => n + i.dedupSavedBytes, 0);
   const recent = [...items].sort((a, b) => b.createdAt - a.createdAt).slice(0, 6);
   return (
-    <aside className="ga-side ga-side-right gf-glass" aria-label="Inspector">
+    <>
       <div className="ga-side-scroll ga-insp">
         <div className="ga-mosaic">{recent.map((i) => <span key={i.id}><Img item={i} /></span>)}</div>
         <div className="ga-insp-head">
@@ -438,6 +442,6 @@ function LibraryInspector({ items, libraryName, tintOf }: { items: LibraryItem[]
         </div>
         <p className="ga-insp-hint">Select a scene to see its details here.</p>
       </div>
-    </aside>
+    </>
   );
 }

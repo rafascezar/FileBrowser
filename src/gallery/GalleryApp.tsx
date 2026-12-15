@@ -239,6 +239,8 @@ export function GalleryApp({ centeredZoom = false }: { centeredZoom?: boolean })
     const matching = queried.filter(extraMatch(extra));
     return reverseSort && view.name === 'library' ? matching.reverse() : matching;
   }, [queried, extra, reverseSort, view.name]);
+  // The selection bar keeps showing its last item while it slides away after a deselect.
+  const lastPeek = useRef<LibraryItem | null>(null);
   const sidesOn = view.name === 'library';
   const leftOn = sidesOn && sides.left;
   const rightOn = sidesOn && sides.right;
@@ -576,6 +578,10 @@ export function GalleryApp({ centeredZoom = false }: { centeredZoom?: boolean })
 
   if (!settings) return <div className="gf" />;
 
+  const peekOn = !picked.size && !!selected && ((view.name === 'library' && !rightOn) || view.name === 'collection') && !openId;
+  if (peekOn) lastPeek.current = selected;
+  const peekItem = peekOn ? selected : lastPeek.current && itemMap.get(lastPeek.current.id) ? itemMap.get(lastPeek.current.id)! : null;
+
   const top = (
     <Top
       view={view} filters={filters} setFilters={setFilters} layout={layout}
@@ -682,13 +688,14 @@ export function GalleryApp({ centeredZoom = false }: { centeredZoom?: boolean })
             )}
           </div>
           {top}
-          {leftOn && (
-            <Navigator items={allItems} summary={summary} folders={taxonomy.folders} filters={filters} setFilters={setFilters}
+          {/* Panels stay mounted in the library so opening and closing can transition both ways. */}
+          {sidesOn && (
+            <Navigator open={leftOn} items={allItems} summary={summary} folders={taxonomy.folders} filters={filters} setFilters={setFilters}
               extra={extra} setExtra={setExtra} libraryName={basename(settings.libraryPath) || 'Library'}
               onCreateCollection={(name) => void createCollection(name).then((f) => { setFilters((x) => ({ ...x, folderId: f.id, tag: null, smartView: 'all', renderer: 'all' })); setExtra(null); })} />
           )}
-          {rightOn && (
-            <Inspector item={selected} picked={allItems.filter((i) => picked.has(i.id))} items={allItems} folders={taxonomy.folders}
+          {sidesOn && (
+            <Inspector open={rightOn} item={selected} picked={allItems.filter((i) => picked.has(i.id))} items={allItems} folders={taxonomy.folders}
               tagPool={Object.keys(summary.byTag)} libraryName={basename(settings.libraryPath) || 'Library'} tintOf={tintOf}
               onUpdate={(id, patch) => void api.updateItem(id, patch)}
               onOpen={(ids) => void openInC4d(ids)}
@@ -723,8 +730,9 @@ export function GalleryApp({ centeredZoom = false }: { centeredZoom?: boolean })
           onBoard={() => makeBoard('Untitled board', allItems.filter((i) => picked.has(i.id)))}
           onDelete={() => void deleteItems([...picked])}
         />
-      ) : selected && ((view.name === 'library' && !rightOn) || view.name === 'collection') && !openId && (
-        <Peek item={selected} onOpen={() => void openInC4d([selected.id])} onDetails={() => openFocus(selected.id)} onClose={() => setSelectedId(null)} />
+      ) : null}
+      {peekItem && (
+        <Peek item={peekItem} open={peekOn} onOpen={() => void openInC4d([peekItem.id])} onDetails={() => openFocus(peekItem.id)} onClose={() => setSelectedId(null)} />
       )}
 
       <ImportQueue jobs={jobs} />
@@ -1032,10 +1040,10 @@ function Table({ items, folders, tintOf, selectedId, picked, filters, setFilters
 
 /* ── Floating bars ───────────────────────────────────────────── */
 
-function Peek({ item, onOpen, onDetails, onClose }: { item: LibraryItem; onOpen: () => void; onDetails: () => void; onClose: () => void }) {
+function Peek({ item, open, onOpen, onDetails, onClose }: { item: LibraryItem; open: boolean; onOpen: () => void; onDetails: () => void; onClose: () => void }) {
   const image = isReferenceImage(item);
   return (
-    <aside className="gf-peek gf-glass ga-peek" aria-label={image ? 'Selected image' : 'Selected scene'}>
+    <aside className="gf-peek gf-glass ga-peek" aria-label={image ? 'Selected image' : 'Selected scene'} data-open={open} inert={!open}>
       <button className="gf-peek-thumb" onClick={onDetails} aria-label="Open details"><Img item={item} /></button>
       <div className="gf-peek-title"><b>{item.title}</b><span>{[typeOf(item).single, item.renderer, formatBytes(item.c4dSizeBytes)].filter(Boolean).join(' · ')}</span></div>
       {!image && <>

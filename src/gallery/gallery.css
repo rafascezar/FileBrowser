@@ -172,7 +172,20 @@
 .ga-empty span { max-width: 420px; margin-bottom: 10px; }
 
 /* Peek + batch + queue + toast */
-.ga-peek { animation: ga-rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* Selection bar: rises in, sinks back out the way it came. Transitions so a quick reselect reverses it. */
+.ga-peek {
+  --peek-shift: 12px;
+  transition: opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+}
+.ga-peek[data-open='false'] {
+  opacity: 0;
+  transform: translate(-50%, var(--peek-shift));
+  visibility: hidden;
+  transition: opacity 150ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 180ms;
+}
+@starting-style {
+  .ga-peek[data-open='true'] { opacity: 0; transform: translate(-50%, var(--peek-shift)); }
+}
 .ga-peek .gf-peek-thumb { padding: 0; }
 .ga-batch { animation: ga-rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .ga-batch .gf-menu { transform: none; animation: ga-fade 0.15s; }
@@ -434,12 +447,24 @@
   overflow: hidden;
   background: var(--panel-surface);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
-  animation: ga-side-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Panels slide in from their own edge, in step with the wall's 0.25s reflow (same curve).
+     Transitions, not keyframes: a quick double-toggle reverses from wherever the panel is. */
+  transition: opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
+}
+.ga-side.gf-glass[data-open='false'] {
+  opacity: 0;
+  transform: translateX(var(--from));
+  visibility: hidden;
+  /* Leaving is quicker than arriving; visibility flips only once it has faded out. */
+  transition: opacity 150ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 200ms;
+}
+/* First appearance (app start, coming back to the library) enters the same way. */
+@starting-style {
+  .ga-side.gf-glass[data-open='true'] { opacity: 0; transform: translateX(var(--from)); }
 }
 .ga.gf-light .ga-side { box-shadow: 0 12px 32px rgba(26, 32, 24, 0.1); }
-.ga-side-left { left: var(--panel-inset); width: var(--navigator-width); --from: -12px; }
-.ga-side-right { right: var(--panel-inset); width: var(--inspector-width); --from: 12px; }
-@keyframes ga-side-in { from { opacity: 0; transform: translateX(var(--from)); } }
+.ga-side-left { left: var(--panel-inset); width: var(--navigator-width); --from: -24px; }
+.ga-side-right { right: var(--panel-inset); width: var(--inspector-width); --from: 24px; }
 @media (max-width: 760px) {
   .ga { --panel-inset: 8px; }
   .ga[data-left='true'], .ga[data-right='true'] { --pl: 0px; --pr: 0px; }
@@ -447,7 +472,9 @@
   .ga-side:focus-within { z-index: 5; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ga .ga-side { animation: none; }
+  /* Reduced motion: panels and the selection bar still fade, but don't slide. */
+  .ga .ga-side { --from: 0px; }
+  .ga .ga-peek { --peek-shift: 0px; }
   .ga-view-library { transition: none; }
 }
 .ga-side-scroll { flex: 1; min-height: 0; overflow: auto; padding: 6px 8px 14px; scrollbar-width: thin; scrollbar-color: var(--soft-2) transparent; }
@@ -518,6 +545,10 @@
 
 /* Inspector */
 .ga-insp { display: flex; flex-direction: column; gap: 14px; padding: 12px 12px 16px; }
+/* New selection: a near-imperceptible settle (opacity only, from half) — selection changes are frequent and
+   often keyboard-driven, so anything longer or with movement would make the details lag behind the click. */
+.ga-side-right .ga-insp { animation: ga-swap 120ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes ga-swap { from { opacity: 0.5; } }
 .ga-insp > * { flex-shrink: 0; }
 .ga-insp-media { position: relative; margin: 0; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; background: #0b0b0c; flex: none; }
 .ga-insp-img { display: block; width: 100%; height: 100%; padding: 0; cursor: zoom-in; }
