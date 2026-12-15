@@ -127,7 +127,20 @@
 .ga .ga-thumb-size:hover input::-webkit-slider-thumb { background: var(--fg); }
 .ga .ga-thumb-size input:active::-webkit-slider-thumb { transform: scale(1.15); }
 .ga .ga-thumb-size input:focus-visible { outline-offset: 4px; border-radius: 4px; }
-.ga-badge { position: absolute; top: 1px; right: 0; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; background: var(--warn); color: #1a1200; font: 700 9.5px/15px var(--sans); font-style: normal; }
+/* Warnings whisper: amber text on a dark tint instead of solid amber, so renders stay the loudest color. */
+.ga-badge { position: absolute; top: 1px; right: 0; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; background: color-mix(in srgb, var(--warn) 22%, #18181b); color: var(--warn); box-shadow: 0 0 0 1px color-mix(in srgb, var(--warn) 30%, transparent); font: 600 9.5px/15px var(--sans); font-style: normal; }
+/* Light theme: bright amber text is unreadable on near-white, so warnings use a deeper amber. */
+.ga.gf-light { --warn: #a16207; }
+.gf-light .ga-badge { background: color-mix(in srgb, var(--warn) 16%, #fff); }
+.ga .gf-warnpill {
+  background: rgba(15, 15, 17, 0.6);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+  color: var(--warn);
+  font-weight: 500;
+}
+.ga.gf-light .gf-warnpill { background: rgba(255, 255, 255, 0.78); }
 .gf-find kbd { cursor: pointer; }
 
 /* Wall */
@@ -211,6 +224,10 @@
 .ga-split { height: 100%; }
 .ga-split .ga-wall { flex: 1; min-height: 0; height: 100%; overflow: auto; padding: 84px 14px 52px; gap: 10px; grid-template-rows: none; grid-auto-rows: minmax(320px, 1fr); }
 .ga-split .gf-tile { border-radius: 14px; }
+/* Every render here is broken, so the per-tile outline only needs to be a hint; the pill carries the count. */
+.ga .gf-tile[data-mark='warn']::after { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 35%, transparent); }
+/* The re-collect suggestion is a neutral glass card; only its icon says "ready". */
+.ga .gf-suggestion { background: var(--soft); border-color: var(--glass-line); }
 .gf-suggestion[data-off='true'] { background: var(--soft); border-color: var(--glass-line); }
 .gf-suggestion[data-off='true'] > svg { color: var(--fg-3); }
 .ga-repair-actions { padding: 8px 0 0 44px; gap: 6px; }
