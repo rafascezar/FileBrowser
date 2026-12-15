@@ -30,7 +30,7 @@ export const DEFAULT_VIEW_OPTIONS = {
 
 declare global {
   interface Window {
-    fileBrowser: FileBrowserApi;
+    fileBrowser: FileBrowserApi & { getPreviewThumbnailUrl?: (itemId: string) => string | undefined };
   }
 }
 

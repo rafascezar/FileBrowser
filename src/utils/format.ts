@@ -29,7 +29,8 @@ export function formatRelativeDate(ts: number): string {
 }
 
 export function getThumbUrl(itemId: string, updatedAt: number): string {
-  return `fb-thumb://${encodeURIComponent(itemId)}?v=${updatedAt}`;
+  return window.fileBrowser?.getPreviewThumbnailUrl?.(itemId) ??
+    `fb-thumb://${encodeURIComponent(itemId)}?v=${updatedAt}`;
 }
 
 export function isImageFileName(name: string): boolean {

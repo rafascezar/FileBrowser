@@ -42,6 +42,8 @@ export interface FileBrowserApi {
   pasteThumbnailFromClipboard: (itemId: string) => Promise<LibraryItem | null>;
   openInC4d: (itemId: string) => Promise<{ ok: boolean; error?: string }>;
   revealInExplorer: (itemId: string) => Promise<void>;
+  openLibraryFolder: () => Promise<{ ok: boolean; error?: string }>;
+  openTexturePool: () => Promise<{ ok: boolean; error?: string }>;
   exportStandalone: (itemId: string) => Promise<{ ok: boolean; destinationDir?: string; mode?: string; error?: string }>;
   startDrag: (itemId: string) => void;
   createFolder: (name: string, color?: string) => Promise<{ folder: LibraryFolder; taxonomy: TaxonomyData }>;
@@ -79,6 +81,8 @@ const api: FileBrowserApi = {
     ipcRenderer.invoke('paste-thumbnail-from-clipboard', itemId),
   openInC4d: (itemId) => ipcRenderer.invoke('open-in-c4d', itemId),
   revealInExplorer: (itemId) => ipcRenderer.invoke('reveal-in-explorer', itemId),
+  openLibraryFolder: () => ipcRenderer.invoke('open-library-folder'),
+  openTexturePool: () => ipcRenderer.invoke('open-texture-pool'),
   exportStandalone: (itemId) => ipcRenderer.invoke('export-standalone', itemId),
   startDrag: (itemId) => ipcRenderer.send('start-drag', itemId),
   createFolder: (name, color) => ipcRenderer.invoke('create-folder', name, color),

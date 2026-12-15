@@ -52,7 +52,7 @@ export function getDefaultSettings(): AppSettings {
     maxAssetSizeMB: 500,
     skipLargeCaches: false,
     cardSize: 230,
-    theme: 'light',
+    theme: 'dark',
     viewOptions: { ...DEFAULT_VIEW_OPTIONS },
   };
 }

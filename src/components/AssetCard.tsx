@@ -13,6 +13,7 @@ import { formatBytes, getThumbUrl, isImageFileName } from '../utils/format';
 
 interface AssetCardProps {
   item: LibraryItem;
+  showRenderer?: boolean;
   selected: boolean;
   viewOptions: CardViewOptions;
   onSelect: (id: string) => void;
@@ -26,6 +27,7 @@ interface AssetCardProps {
 
 export const AssetCard: React.FC<AssetCardProps> = ({
   item,
+  showRenderer,
   selected,
   viewOptions,
   onSelect,
@@ -140,7 +142,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({
       onDrop={handleDrop}
       onClick={() => onSelect(item.id)}
       onDoubleClick={() => onOpenInC4d(item.id)}
-      className={`group relative rounded-2xl overflow-hidden cursor-pointer select-none flex flex-col ${cardBaseClass} ${
+      className={`library-card group relative rounded-2xl overflow-hidden cursor-pointer select-none flex flex-col ${cardBaseClass} ${
         imageDropHover
           ? 'ring-2 ring-emerald-500 scale-[1.01]'
           : selected
@@ -219,7 +221,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({
 
         {/* Frosted Hover Quick Action Bar */}
         {viewOptions.showHoverActions && (
-          <div className="absolute inset-x-2.5 bottom-2.5 flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="absolute inset-x-2.5 bottom-2.5 flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -255,7 +257,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({
       </div>
 
       {/* Tactile Card Footer (completely omitted when all footer options are OFF) */}
-      {showFooter && (
+      {(showFooter || showRenderer) && (
         <div className="px-3 py-2.5 flex items-center justify-between gap-2">
           <div className="min-w-0 flex-1">
             {viewOptions.showTitle && (
@@ -287,6 +289,7 @@ export const AssetCard: React.FC<AssetCardProps> = ({
             )}
           </div>
 
+          {showRenderer && item.renderer && <span className="index-renderer">{item.renderer}</span>}
           {viewOptions.showFileSize && item.poolAssets.length > 0 && (
             <span
               className="text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0"

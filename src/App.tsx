@@ -1,10 +1,14 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AssetGrid } from './components/AssetGrid';
 import { ImportToast } from './components/ImportToast';
 import { Inspector } from './components/Inspector';
 import { SettingsModal } from './components/SettingsModal';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
+import { WorkspaceStudy, type Study } from './WorkspaceStudy';
+import { DesignRouteView, type DesignRoute } from './DesignRoutes';
+import { GalleryFlow, type FlowStudy } from './GalleryFlow';
+import { getThumbUrl } from './utils/format';
 import {
   DEFAULT_VIEW_OPTIONS,
   type AppSettings,
@@ -38,14 +42,30 @@ const EMPTY_BRIDGE: BridgeStatus = {
   bridgeRoot: '',
 };
 
-export const App: React.FC = () => {
+const EXPLORATION_TITLES = {
+  blueprint: 'Asset inventory',
+  'contact-sheet': 'Contact sheet',
+  'edit-bay': 'Assets',
+  folio: 'Asset library',
+  switchboard: 'Library overview',
+} as const;
+
+type Exploration = keyof typeof EXPLORATION_TITLES;
+export type LibraryDirection = Exploration | 'atelier-daylight' | 'specimen-index' | 'screening-room' | 'project-bench';
+
+export const App: React.FC<{ direction?: LibraryDirection; study?: Study; design?: DesignRoute; flow?: FlowStudy }> = ({ direction, study, design, flow }) => {
+  const explorationTitle = EXPLORATION_TITLES[direction as Exploration];
+  const preferredTheme = direction === 'blueprint' || direction === 'edit-bay' || direction === 'screening-room'
+    ? 'dark'
+    : explorationTitle ? 'light' : undefined;
+  const startWithInspector = direction !== 'contact-sheet' && direction !== 'folio';
   const [settings, setSettings] = useState<AppSettings>({
     libraryPath: '',
     c4dPluginsPath: '',
     maxAssetSizeMB: 500,
     skipLargeCaches: false,
     cardSize: 230,
-    theme: 'light',
+    theme: preferredTheme ?? 'light',
     viewOptions: { ...DEFAULT_VIEW_OPTIONS },
   });
   const [taxonomy, setTaxonomy] = useState<TaxonomyData>({
@@ -58,7 +78,9 @@ export const App: React.FC = () => {
   const [jobs, setJobs] = useState<IngestJobStatus[]>([]);
   const [items, setItems] = useState<LibraryItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [inspectorVisible, setInspectorVisible] = useState(true);
+  const [inspectorVisible, setInspectorVisible] = useState(startWithInspector);
+  const studyDialogRef = useRef<HTMLDialogElement>(null);
+  const [studyPanel, setStudyPanel] = useState<'filters' | 'asset'>('filters');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [filters, setFilters] = useState<QueryFilters>({
@@ -99,13 +121,14 @@ export const App: React.FC = () => {
   useEffect(() => {
     void (async () => {
       const init = await window.fileBrowser.getInitState();
-      setSettings(init.settings);
+      setSettings(preferredTheme ? { ...init.settings, theme: preferredTheme } : init.settings);
       setTaxonomy(init.taxonomy);
       setSummary(init.summary);
       setBridgeStatus(init.bridgeStatus);
       setJobs(init.jobs);
       const queried = await window.fileBrowser.queryItems(filters);
       setItems(queried);
+      if (direction && startWithInspector) setSelectedId((current) => current ?? queried[0]?.id ?? null);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -158,11 +181,11 @@ export const App: React.FC = () => {
 
       if (e.key === 'Escape') {
         if (settingsOpen) setSettingsOpen(false);
-        else setSelectedId(null);
+        else if (!studyDialogRef.current?.open) setSelectedId(null);
         return;
       }
 
-      if (isEditingText || settingsOpen || !selectedId) return;
+      if (isEditingText || settingsOpen || !selectedId || (study && (studyPanel !== 'asset' || !studyDialogRef.current?.open))) return;
 
       if (e.key === 'Delete') {
         e.preventDefault();
@@ -185,7 +208,7 @@ export const App: React.FC = () => {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedId, settingsOpen, flashToast, handleDeleteItem]);
+  }, [selectedId, settingsOpen, flashToast, handleDeleteItem, study, studyPanel]);
 
   const selectedItem = items.find((i) => i.id === selectedId) || null;
 
@@ -286,11 +309,49 @@ export const App: React.FC = () => {
     void window.fileBrowser.updateSettings({ theme: nextTheme });
   };
 
-  return (
-    <div
-      className="h-screen w-screen flex flex-col overflow-hidden"
-      style={{ background: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
-    >
+  const sidebar = (
+    <Sidebar
+      filters={filters}
+      summary={summary}
+      folders={taxonomy.folders}
+      showLibraryViews={direction !== 'switchboard'}
+      onChangeFilters={setFilters}
+      onCreateFolder={async (name, color) => {
+        const res = await window.fileBrowser.createFolder(name, color);
+        setTaxonomy(res.taxonomy);
+      }}
+      onDeleteFolder={async (folderId) => {
+        const nextTax = await window.fileBrowser.deleteFolder(folderId);
+        setTaxonomy(nextTax);
+        if (filters.folderId === folderId) {
+          setFilters((prev) => ({ ...prev, folderId: null }));
+        }
+      }}
+      onPickFiles={() => void handlePickFiles()}
+    />
+  );
+
+  const inspector = (
+    <Inspector
+      item={selectedItem}
+      folders={taxonomy.folders}
+      bridgeStatus={bridgeStatus}
+      onUpdateItem={async (id, patch) => {
+        await window.fileBrowser.updateItem(id, patch);
+      }}
+      onDeleteItem={handleDeleteItem}
+      onOpenInC4d={(id) => void handleOpenInC4d(id)}
+      onReveal={(id) => void window.fileBrowser.revealInExplorer(id)}
+      onExportStandalone={handleExportStandalone}
+      onReprocess={handleReprocess}
+      onDropCustomThumb={(id, f) => void handleDropCustomThumb(id, f)}
+      onPickCustomThumb={(id) => void handlePickCustomThumb(id)}
+      onPasteThumb={(id) => void handlePasteThumb(id)}
+    />
+  );
+
+  const libraryWorkspace = (
+    <>
       <TopBar
         filters={filters}
         summary={summary}
@@ -310,28 +371,47 @@ export const App: React.FC = () => {
       />
 
       {/* Floating Atelier 3-Pane Workspace */}
-      <div className="flex-1 flex min-h-0 p-3.5 gap-3.5 overflow-hidden">
-        <Sidebar
-          filters={filters}
-          summary={summary}
-          folders={taxonomy.folders}
-          onChangeFilters={setFilters}
-          onCreateFolder={async (name, color) => {
-            const res = await window.fileBrowser.createFolder(name, color);
-            setTaxonomy(res.taxonomy);
-          }}
-          onDeleteFolder={async (folderId) => {
-            const nextTax = await window.fileBrowser.deleteFolder(folderId);
-            setTaxonomy(nextTax);
-            if (filters.folderId === folderId) {
-              setFilters((prev) => ({ ...prev, folderId: null }));
-            }
-          }}
-          onPickFiles={() => void handlePickFiles()}
-        />
+      <div className="library-workspace flex-1 flex min-h-0 p-3.5 gap-3.5 overflow-hidden">
+        {sidebar}
 
+        <div className={direction ? 'library-browser' : 'contents'}>
+        {direction && <div className="library-heading">
+          <h1>{explorationTitle ?? 'Asset library'}</h1>
+          <span>{items.length} {items.length === 1 ? 'asset' : 'assets'}</span>
+        </div>}
+        {direction === 'switchboard' && (
+          <div className="switchboard-views" role="group" aria-label="Library views">
+            {([
+              ['all', 'All assets', summary.totalItems],
+              ['missing_assets', 'Missing files', summary.missingAssetsCount],
+              ['no_thumbnail', 'No thumbnail', summary.noThumbnailCount],
+              ['pending_repath', 'Needs repath', summary.pendingRepathCount],
+            ] as const).map(([view, label, count]) => (
+              <button
+                key={view}
+                type="button"
+                aria-pressed={filters.smartView === view && filters.assetType === 'all' && !filters.folderId && !filters.tag}
+                onClick={() => setFilters((current) => ({
+                  ...current, smartView: view, assetType: 'all', folderId: null, tag: null,
+                }))}
+              >
+                <span>{label}</span>
+                <strong>{count}</strong>
+              </button>
+            ))}
+          </div>
+        )}
+        {direction === 'screening-room' && items.length > 0 && (
+          <figure className="screening-stage">
+            {selectedItem?.thumbnailFile && (
+              <img src={getThumbUrl(selectedItem.id, selectedItem.thumbnailUpdatedAt)} alt={selectedItem.title} />
+            )}
+            <figcaption>{selectedItem?.title ?? 'Select an asset to preview'}</figcaption>
+          </figure>
+        )}
         <AssetGrid
           items={items}
+          showRenderer={direction === 'specimen-index' || direction === 'blueprint'}
           cardSize={settings.cardSize}
           viewOptions={settings.viewOptions}
           selectedId={selectedId}
@@ -346,26 +426,93 @@ export const App: React.FC = () => {
           onPickCustomThumb={(id) => void handlePickCustomThumb(id)}
           onPickFiles={() => void handlePickFiles()}
         />
+        </div>
 
-        {inspectorVisible && (
-          <Inspector
-            item={selectedItem}
-            folders={taxonomy.folders}
-            bridgeStatus={bridgeStatus}
-            onUpdateItem={async (id, patch) => {
-              await window.fileBrowser.updateItem(id, patch);
-            }}
-            onDeleteItem={handleDeleteItem}
-            onOpenInC4d={(id) => void handleOpenInC4d(id)}
-            onReveal={(id) => void window.fileBrowser.revealInExplorer(id)}
-            onExportStandalone={handleExportStandalone}
-            onReprocess={handleReprocess}
-            onDropCustomThumb={(id, f) => void handleDropCustomThumb(id, f)}
-            onPickCustomThumb={(id) => void handlePickCustomThumb(id)}
-            onPasteThumb={(id) => void handlePasteThumb(id)}
-          />
-        )}
+        {inspectorVisible && inspector}
       </div>
+    </>
+  );
+
+  return (
+    <div
+      className={`h-screen w-screen flex flex-col overflow-hidden ${direction ? `library-direction direction-${direction}` : ''}${explorationTitle ? ' library-exploration' : ''}`}
+      style={{ background: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
+    >
+      {flow ? (
+        <GalleryFlow
+          study={flow}
+          items={items}
+          summary={summary}
+          folders={taxonomy.folders}
+          filters={filters}
+          setFilters={setFilters}
+          selected={selectedItem}
+          select={setSelectedId}
+          bridgeConnected={bridgeStatus.connected}
+          onImport={() => void handlePickFiles()}
+          onSettings={() => setSettingsOpen(true)}
+          onOpen={(id) => void handleOpenInC4d(id)}
+          onReveal={(id) => void window.fileBrowser.revealInExplorer(id)}
+          onExport={(id) => void handleExportStandalone(id)}
+        />
+      ) : design ? (
+        <DesignRouteView
+          route={design}
+          items={items}
+          summary={summary}
+          filters={filters}
+          setFilters={setFilters}
+          selected={selectedItem}
+          select={setSelectedId}
+          bridgeConnected={bridgeStatus.connected}
+          onImport={() => void handlePickFiles()}
+          onSettings={() => setSettingsOpen(true)}
+          onOpen={(id) => void handleOpenInC4d(id)}
+          onReveal={(id) => void window.fileBrowser.revealInExplorer(id)}
+          onExport={(id) => void handleExportStandalone(id)}
+        />
+      ) : study ? (
+        <>
+          <WorkspaceStudy
+            study={study}
+            items={items}
+            jobs={jobs}
+            onInspect={(id) => {
+              setSelectedId(id);
+              setStudyPanel('asset');
+              studyDialogRef.current?.showModal();
+            }}
+            onImport={() => void handlePickFiles()}
+            onDropFiles={(files) => {
+              const paths = files.filter((file) => file.name.toLowerCase().endsWith('.c4d'))
+                .map((file) => window.fileBrowser.getPathForFile(file))
+                .filter(Boolean);
+              if (paths.length) void handleDropC4dFiles(paths);
+            }}
+            onSettings={() => setSettingsOpen(true)}
+            onLibrary={() => {
+              setStudyPanel('filters');
+              studyDialogRef.current?.showModal();
+            }}
+          />
+          <dialog className="study-dialog" ref={studyDialogRef} aria-label={studyPanel === 'asset' ? 'Asset details' : 'Library controls'}>
+            <button type="button" onClick={() => studyDialogRef.current?.close()}>Close</button>
+            {studyPanel === 'asset' ? inspector : (
+              <>
+                <label className="flex items-center gap-3 px-3 py-2">
+                  Search library
+                  <input
+                    className="atelier-input flex-1 rounded-lg px-3 py-2"
+                    value={filters.search ?? ''}
+                    onChange={(e) => setFilters((current) => ({ ...current, search: e.target.value }))}
+                  />
+                </label>
+                <div className="study-filters">{sidebar}</div>
+              </>
+            )}
+          </dialog>
+        </>
+      ) : libraryWorkspace}
 
       <SettingsModal
         open={settingsOpen}
