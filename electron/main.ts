@@ -254,6 +254,16 @@ function registerIpcHandlers(): void {
     return err ? { ok: false, error: err } : { ok: true };
   });
 
+  const openFolder = async (folder: string, label: string) => {
+    if (!folder || !fs.statSync(folder, { throwIfNoEntry: false })?.isDirectory()) {
+      return { ok: false, error: `The ${label} folder could not be found.` };
+    }
+    const error = await shell.openPath(folder);
+    return error ? { ok: false, error } : { ok: true };
+  };
+  ipcMain.handle('open-library-folder', () => openFolder(settings.libraryPath, 'library'));
+  ipcMain.handle('open-texture-pool', () => openFolder(store.getPoolDir(), 'texture pool'));
+
   ipcMain.handle('reveal-in-explorer', (_e, itemId: string) => {
     const item = store.readItemMeta(itemId);
     if (!item) return;

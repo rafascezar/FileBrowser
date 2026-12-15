@@ -6,6 +6,7 @@ import { AssetCard } from './AssetCard';
 
 interface AssetGridProps {
   items: LibraryItem[];
+  showRenderer?: boolean;
   cardSize: number;
   viewOptions: CardViewOptions;
   selectedId: string | null;
@@ -20,6 +21,7 @@ interface AssetGridProps {
 
 export const AssetGrid: React.FC<AssetGridProps> = ({
   items,
+  showRenderer,
   cardSize,
   viewOptions,
   selectedId,
@@ -170,15 +172,18 @@ export const AssetGrid: React.FC<AssetGridProps> = ({
         </div>
       ) : (
         <div
-          className="grid gap-4 pb-6"
+          className="asset-list grid gap-4 pb-6"
           style={{
             gridTemplateColumns: `repeat(auto-fill, minmax(${cardSize}px, 1fr))`,
-          }}
+            '--asset-size': `${cardSize}px`,
+            '--index-thumb': `${Math.round(cardSize / 2)}px`,
+          } as React.CSSProperties}
         >
           {items.map((item) => (
             <AssetCard
               key={item.id}
               item={item}
+              showRenderer={showRenderer}
               selected={item.id === selectedId}
               viewOptions={viewOptions}
               onSelect={(id) => onSelect(id)}

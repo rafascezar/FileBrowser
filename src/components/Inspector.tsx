@@ -80,7 +80,7 @@ export const Inspector: React.FC<InspectorProps> = ({
 
   if (!item) {
     return (
-      <aside className="atelier-panel w-80 shrink-0 rounded-2xl flex flex-col items-center justify-center p-6 text-center select-none">
+      <aside className="library-inspector atelier-panel w-80 shrink-0 rounded-2xl flex flex-col items-center justify-center p-6 text-center select-none">
         <div
           className="w-11 h-11 rounded-2xl flex items-center justify-center mb-3"
           style={{ background: 'var(--bg-subtle)', color: 'var(--text-muted)' }}
@@ -165,8 +165,8 @@ export const Inspector: React.FC<InspectorProps> = ({
   };
 
   return (
-    <aside className="atelier-panel w-80 shrink-0 rounded-2xl flex flex-col overflow-hidden">
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+    <aside className="library-inspector atelier-panel w-80 shrink-0 rounded-2xl flex flex-col overflow-hidden">
+      <div className="inspector-details flex-1 overflow-y-auto p-4 space-y-4">
         {/* Preview Box with Custom Thumbnail Dropzone */}
         <div
           onDragEnter={(e) => {

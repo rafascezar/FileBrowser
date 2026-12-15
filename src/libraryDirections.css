@@ -1,0 +1,115 @@
+.library-direction .library-workspace { padding: 0; gap: 0; }
+.library-direction .library-workspace > aside {
+  border-radius: 0;
+  box-shadow: none;
+  border-block: 0;
+}
+.library-direction .library-workspace > aside:first-child { border-left: 0; }
+.library-direction .library-workspace > .library-inspector { border-right: 0; }
+.library-direction .library-browser {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.library-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 24px 24px 14px;
+}
+.library-heading h1 { font-size: 24px; font-weight: 650; letter-spacing: -.035em; }
+.library-heading span { color: var(--text-secondary); font-size: 12px; }
+.library-direction .library-browser > main { padding: 0 24px 16px; min-height: 0; }
+.library-direction .library-card { border-radius: 8px; box-shadow: none; }
+.library-direction .library-card:hover { transform: none; }
+
+[data-theme='light'] .direction-specimen-index {
+  --bg-canvas: #f4f7fb;
+  --bg-panel: #fff;
+  --bg-subtle: #e8eef6;
+  --bg-input: #f1f5fa;
+  --border: #dbe3ef;
+  --text-primary: #152640;
+  --text-secondary: #465d79;
+  --text-muted: #546b89;
+  --accent: #234e86;
+  --accent-soft: #e4eefb;
+}
+.direction-specimen-index .asset-list { display: flex; flex-direction: column; gap: 6px; }
+.direction-specimen-index .library-card {
+  flex-direction: row;
+  align-items: center;
+  min-height: 64px;
+}
+.direction-specimen-index .library-card > :first-child {
+  width: var(--index-thumb);
+  aspect-ratio: 4 / 3;
+  flex-shrink: 0;
+  align-self: stretch;
+}
+.direction-specimen-index .library-card > :nth-child(2) { flex: 1; }
+.direction-specimen-index .index-renderer { margin-inline: 16px; font: 11px ui-monospace, monospace; color: var(--text-secondary); }
+.direction-specimen-index .library-heading { border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+
+.direction-screening-room .library-browser { background: var(--bg-input); }
+.direction-screening-room .screening-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0 24px 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  background: var(--bg-canvas);
+}
+.screening-stage img { min-height: 0; width: 100%; flex: 1; object-fit: contain; }
+.screening-stage figcaption { text-align: center; padding-top: 12px; font-size: 12px; color: var(--text-secondary); }
+.direction-screening-room .library-browser > main { flex: 0 0 auto; max-height: 38%; }
+.direction-screening-room .asset-list {
+  display: grid;
+  grid-template-columns: none !important;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(116px, calc(var(--asset-size) * .68), 210px);
+  justify-content: start;
+  overflow-x: auto;
+  padding: 3px 3px 8px;
+  gap: 10px;
+}
+.direction-screening-room .library-card > :first-child { aspect-ratio: 16 / 9; }
+
+[data-theme='light'] .direction-project-bench {
+  --bg-canvas: #eae7e1;
+  --bg-panel: #f8f6f2;
+  --bg-subtle: #eee8e1;
+  --bg-input: #fffdf9;
+  --border: #d6cec4;
+  --text-secondary: #514940;
+  --text-muted: #685b50;
+  --accent: #a14224;
+  --accent-hover: #88361e;
+  --accent-soft: #f4e2d9;
+}
+.direction-project-bench .library-workspace {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.direction-project-bench .library-workspace > aside:first-child { grid-row: 1 / -1; }
+.direction-project-bench .library-workspace > .library-inspector {
+  grid-column: 2;
+  width: 100%;
+  max-height: 42vh;
+  border-top: 1px solid var(--border);
+}
+.direction-project-bench .inspector-details {
+  display: grid;
+  grid-template-columns: minmax(125px, .8fr) repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px 18px;
+}
+.direction-project-bench .inspector-details > * { margin: 0; }
+.direction-project-bench .inspector-details > :first-child { grid-row: span 2; }
+.direction-project-bench .inspector-details > :nth-child(3) { grid-column: span 2; }

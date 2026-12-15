@@ -27,6 +27,7 @@ interface SidebarProps {
   filters: QueryFilters;
   summary: LibrarySummary;
   folders: LibraryFolder[];
+  showLibraryViews?: boolean;
   onChangeFilters: (next: QueryFilters) => void;
   onCreateFolder: (name: string, color: string) => Promise<void>;
   onDeleteFolder: (folderId: string) => Promise<void>;
@@ -37,6 +38,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   filters,
   summary,
   folders,
+  showLibraryViews = true,
   onChangeFilters,
   onCreateFolder,
   onDeleteFolder,
@@ -101,8 +103,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside className="atelier-panel w-56 shrink-0 rounded-2xl flex flex-col select-none overflow-hidden">
       {/* Scrollable Navigation */}
       <div className="flex-1 overflow-y-auto p-3 space-y-5">
-        {/* Smart Views */}
-        <div>
+        {showLibraryViews && <div>
           <div
             className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider"
             style={{ color: 'var(--text-muted)' }}
@@ -141,7 +142,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={() => selectSmart('pending_repath')}
             />
           </div>
-        </div>
+        </div>}
 
         {/* File Types */}
         <div>
